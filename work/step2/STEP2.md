@@ -119,5 +119,6 @@ python stage_ablation.py --work /kaggle/working \
 ## 6. 下一步（不等权限也能推进的部分）
 
 1. 把 overlay / AN2 / ICE+GL 三块的开关矩阵细化到"每个开关作用在哪个分子群、什么阈值下才生效"，输入是第 1 步的 `ablation_switch_matrix.json`。
-2. 写门控特征的定义与可用性核对表：哪些特征在现有 `frozen_candidate_evidence.parquet` 里已经存在，哪些要补算（补算项标注耗时）。
-3. 冻结开发集/留出集的划分脚本：按规范化结构做键，避免同一结构跨集泄漏，这是二审必查项。
+2. 写门控特征的定义与可用性核对表：哪些特征在现有 `frozen_candidate_evidence.parquet` 里已经存在，哪些要补算（补算项标注耗时）。—— 已落 `gates.py` + `GATES.md`，schema 待 Kaggle 端首次运行回报。
+3. 冻结开发集/留出集的划分脚本：按规范化结构做键，避免同一结构跨集泄漏，这是二审必查项。—— 已落 `split_dev_holdout.py`，自测 600 组、留出占比 0.316、跨集泄漏 0、同 seed 可复现（`logs/split_selftest.txt`）。
+
