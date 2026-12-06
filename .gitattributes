@@ -1,0 +1,2 @@
+# keep every committed byte identical to the frozen artefact (mixed CRLF/LF files are part of the evidence)
+* -text
