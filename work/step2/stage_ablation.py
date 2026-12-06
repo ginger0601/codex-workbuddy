@@ -163,7 +163,11 @@ def main():
     ap.add_argument("--weak-audit", default=None, help="weak_group_audit.csv（补丁后自动产出）")
     a = ap.parse_args()
 
-    import pandas as pd
+    try:
+        import pandas as pd
+    except ImportError:
+        print("[env] pandas 缺失：本脚本在 Kaggle 端运行（本地只有 stdlib）")
+        return 3
     labels = {}
     if a.labels and os.path.exists(a.labels):
         df = pd.read_csv(a.labels, dtype=str, keep_default_na=False)
