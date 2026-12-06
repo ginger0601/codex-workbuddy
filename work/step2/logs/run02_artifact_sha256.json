@@ -1,0 +1,34 @@
+{
+  "submission.csv": {
+    "bytes": 17229,
+    "sha256": "c6290dd12434d9dd4374f5b28f3034ac1cba64d755432c831800a49cb0913559"
+  },
+  "weak_group_audit.csv": {
+    "bytes": 10997,
+    "sha256": "e6876b3f3501e1553c10e726a74d30b9709808fa290b62eba7cf616b4c3be996"
+  },
+  "weak_group_diag.json": {
+    "bytes": 111,
+    "sha256": "a6fccbdf049ff4687247532bc4714155c0ba598af202c20d2fd9509339e63a9b"
+  },
+  "submission_pre_apex_extlib.csv": {
+    "bytes": 17303,
+    "sha256": "b750da6dd520e9052b50816c0e7c328528c2e6f8b6d7f807140112509b601049"
+  },
+  "submission_before_vt.csv": {
+    "bytes": 17287,
+    "sha256": "522206f48dbdc3e6e26762f1f505757edfeb591cafadd5f6107c2a7df8a521e4"
+  },
+  "submission_pre_overlay.csv": {
+    "bytes": 17229,
+    "sha256": "01449905af22cce7820c75c09b4a5973146e1a83790bc9868a512167af8e98f0"
+  },
+  "submission_pre_strat.csv": {
+    "bytes": 17229,
+    "sha256": "c6290dd12434d9dd4374f5b28f3034ac1cba64d755432c831800a49cb0913559"
+  },
+  "submission_public0466.csv": {
+    "bytes": 17303,
+    "sha256": "0069938dadc8686f49a481244604ea551603a902034d2c3c9f537751bd77b878"
+  }
+}

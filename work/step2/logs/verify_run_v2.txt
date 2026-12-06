@@ -1,0 +1,15 @@
+==========================================================================
+verify_run  repo/work/step2/run02   id_column=molecule_id
+==========================================================================
+PASS C1 snapshots present               3/3 required present
+PASS C1b optional snapshots             absent_optional=['submission_before_agree.csv'] extra_present=['submission_pre_strat.csv', 'submission_pre_overlay.csv']
+PASS C2 row counts equal                {"S0": 400, "S1": 400, "S3": 400, "S4": 400}
+PASS C3 column counts equal             {"S0": 2, "S1": 2, "S3": 2, "S4": 2}
+PASS C4 id sets identical               id_column=molecule_id diffs={"S0": 0, "S1": 0, "S3": 0, "S4": 0}
+PASS C5 no empty id/top1 cell           {"S0": 0, "S1": 0, "S3": 0, "S4": 0}
+PASS C6 top1 moves                      {"S0->S1(vt)": 11, "S3->S4(strat)": 1}
+PASS C7 audit csv                       cols_ok=True rows=400 weak=270 unknown_reasons=[]
+PASS C7b audit matches diag             diag={"molecules": 400, "weak": 270, "unknown_evidence": 0, "low_library": 388, "snapshots_missing": []} rows=400 weak=270
+PASS C8 diag says no snapshot missing   snapshots_missing=[]
+--------------------------------------------------------------------------
+hard checks: 8/8 passed

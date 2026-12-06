@@ -2,7 +2,11 @@
   "source": "work/step1/baseline/casmi26-0524-strat-nobg.ipynb",
   "source_sha256": "80965df59efccd032ba845805ce327e95fe2546d8c2c207c65afaf7ba2548e38",
   "patched": "work/step2/patched/casmi26-0524-strat-nobg-r1.ipynb",
-  "patched_sha256": "1156c08b49a6d12b2b7c25dc0545d40dafdd5f4bb1fff8538fdd3e41901d060c",
+  "patched_sha256": "7db422ca4e8dd347027cb54daa8492f221e7d26e6af886355b4ceaaa36591fe8",
   "cell": 43,
-  "mark": "[R1-FIX]"
+  "mark": "[R1-FIX]",
+  "patched_sha256_legacy_v1": "1156c08b49a6d12b2b7c25dc0545d40dafdd5f4bb1fff8538fdd3e41901d060c",
+  "patched_sha256_note": "R-05-1: 1156c08b 是 v1 补丁（在第一版严格断言上崩掉的那份）；当前值是 step17 同步进来的 v2 实跑版",
+  "cell43_sha1": "46907bc488ec591caf647ff03bbedbef036308fe",
+  "epoch": "v2 (run 2026-12-06 09:06Z, submitted 09:58Z as 59435173)"
 }

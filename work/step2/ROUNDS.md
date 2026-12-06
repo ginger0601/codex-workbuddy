@@ -284,6 +284,20 @@ v1 跑 44 分钟，在 cell 43 抛 `RuntimeError: [weak] snapshot(s) missing: ['
 在真实目录上给出 12/12/12/12；改成取分号串首个候选后与 pandas 手算一致（11/11/3/1）。
 自测同步扩到 4 项：必需项缺失必拦、可选项缺失不拦（这正是这次真实目录的形态）。
 
+## 第 14 轮 · 提交流程预注册（一次都没提交之前就写好）
+
+（回填。对应 commit `21b4f42`。此前 ROUNDS 断档，一审 review-06 的 R-06-3 点名。）
+
+`SUBMIT.md` 写在一分未花的时候，内容是顺序与纪律，不是"等分数出来再解释"：
+
+- 运行完成后的第一条命令就是拉产物，不许先看分数后补证据；
+- `verify_run.py` 不过就不许提交（S0/S1/S2/S4 缺一即拦）；
+- 按 kernel 版本提交，**不用本地文件二次上传**（避免"提交的 csv"和"跑出来的 csv"不是同一份）；
+- 提交后记五件事：ref、kernel 版本、public score、补丁哈希、快照哈希，五件互相绑定；
+- 分数带预注册：≥0.535 达标 / `[0.523,0.535)` 不足 / <0.523 回退。
+
+这一轮的价值在"顺序"：门禁在前、分数在后。第 22 轮真提交时照这条走。
+
 ## 第 15 轮 · 更正一处自己写错的顺序（"pre" 不等于"更早"）
 
 第 12 轮把 `submission_pre_overlay.csv` 当成最早的一级，只因为名字里有 "pre"。错了。
@@ -335,6 +349,91 @@ v2 推送后回头看证据链，发现一个比分数更该先修的问题：
 顺带说清 `verify_run.py` 与 `r1_guard_test.py` 的分工，别再混：
 前者查**产物**（快照在不在、首候选对不对），后者查**分组逻辑**（缺证据算不算弱）。
 一个都过不了就当没跑过。
+
+## 第 17 轮 · 仓库副本换成实跑版（`patched/` 覆盖 + 重跑 14/14）
+
+（回填。对应 commit `4248111`。第 16 轮发现"仓库里的补丁 = v1 崩掉那份"，这轮把它换掉。）
+
+- `cp kernel_r1/<实推版>.ipynb work/step2/patched/<同名>`，覆盖旧的第一版补丁；
+- 覆盖后重跑 `r1_guard_test.py`：**14/14**，证明覆盖的是新版而不是把旧版又跑了一遍；
+- 两侧 cell 43 源码 sha1 对齐 `46907bc488ec591c`，与推送时一致。
+
+## 第 18 轮 · 指纹（把"我记得改过"换成可比对的数）
+
+（回填。对应 step18。）`RUN-02.md` §4 立了一张表：notebook 路径、生成时刻、cell 43 源码 sha1、
+仓库副本哈希、补丁形态、守卫测试结果。规矩一句话：**推送前后各比对一次这个哈希**。
+
+同一轮里还做了件事：把 `verify_run.py`（查产物）与 `r1_guard_test.py`（查分组逻辑）的分工写清楚，
+因为此前两者都被笼统叫"门禁"，容易拿一个过就当成两个都过。
+
+## 第 19 轮 · 分档预注册（分数还不存在时就把四档动作写死）
+
+（回填。对应 commit `a233254` / `DECISION-04.md`。）
+
+| v2 公榜 | 动作 |
+| --- | --- |
+| ≥ 0.535 | 停手转交付包 |
+| 0.523 – 0.535 | 在 strat-nobg 上继续迭代 |
+| 0.500 – 0.523 | 两支并行：快台验改动，fuse75 承分数 |
+| < 0.500 | 主力切 fuse75-as355，strat-nobg 降为门控实验台 |
+
+同一轮更正了一处自己的错估：fuse75 不是"数小时"，`log_0523.txt` 末行 `2664 s` = **44.4 分钟**，
+与 strat-nobg 的 45.5 分钟几乎一样。配置里那些 8 小时档是**上限保护**，不是实际耗时。
+这条更正改变了吞吐判断：两支成本相当，每天 5 次提交就是 5 个完整闭环。
+
+## 第 20 轮 · v2 跑完：45.5 分钟，门禁 8/8，已提交
+
+（回填。对应 commit `1cb6ff8` / `RUN-02.md` §5。）
+
+- COMPLETE，总 2730 s；`[weak]` 回落到 `before_vt`（`pre_uniq` 确实不存在）；
+- 弱组 **270/400**（`low_library` 388，`unknown_evidence` **0**）；
+- STRAT：`picked 270 / changed 0 / rank1_changed 0`——分组回退空转；
+- 提交文件与 `submission_public0466.csv`：12 行不同、11 个首位不同；
+  **与 `submission_pre_strat.csv` 逐字节同一**（`c6290dd1…`），硬证据说明 strat 那一步真没改；
+- `verify_run.py --work run_v2c`：8/8；
+- 以 kernel v2 提交，ref `59435173`，09:58:01Z，PENDING（code competition 提交会整轮重跑，等回执）。
+
+## 第 21 轮 · 回执未到，先把一审点名的六项复验项闭环
+
+（对应 review-04/05/06 的 R-04-1/2/3、R-05-1/2、R-06-1/3。分数没到，不解读分数。）
+
+| 项 | 处置 |
+| --- | --- |
+| R-04-1 提交导出未入库 | `logs/submissions_export.csv`（CLI 原始输出，42 条，字段 ref/fileName/date/description/status/publicScore/privateScore）。`grep -c "0.524"` = **0**。注：先试过 `/api/v1/competitions/submissions/list` 想拿 JSON 全量，该端点返回 404（本账号 token 下不可用），所以只有 CLI CSV 这一份原始件，没有第二来源可交叉核对 |
+| R-04-2 `59396904` 时间不一致 | 见下节"澄清" |
+| R-04-3 `dsversion_lock.py` 入库即不可运行 | `META` 改 `work/step2/kernel/kernel-metadata.r1.json`，`SNAP` 改 `work/step2/dataset_versions.json`，docstring 用法改为真实文件名。重跑 `--check`：`no drift: 16 datasets match the snapshot`（存 `logs/dsversion_check.txt`） |
+| R-05-1 补丁哈希过期 | `logs/r1_patch_meta.json` 的 `patched_sha256` 更新为 `7db422ca4e8d…591fe8`（v2 实跑版），旧的 `1156c08b…1d060c` 保留在 `patched_sha256_legacy_v1` 里并注明是崩掉的那份；另记 `cell43_sha1 = 46907bc4…` |
+| R-05-2 分数带下界 | `SUBMIT.md` §4 与 `DECISION-04.md` §1 的 0.524 全部改为 **0.523** |
+| R-06-1 v2 产物未入库 | `work/step2/run02/` 存 8 个文件、`logs/run02_artifact_sha256.json` 记哈希、`logs/verify_run_v2.txt` 存门禁输出 |
+| R-06-3 ROUNDS 断档 | 本轮回填第 14/17/18/19/20 轮 |
+
+### 澄清 R-04-2（照实说，不编）
+
+导出里 `59396904` 是这个样子：
+
+```
+59396904,submission.csv,2026-12-05 15:15:53.557000,Notebook CASMI26 0.521 fuse75 as355 db31fa | Version 1,SubmissionStatus.COMPLETE,0.523,
+```
+
+提交时刻 15:15:53。而该 kernel 在 `kernels list` 里的 `lastRunTime` 是 2026-12-05 22:03 —— 两者差 6.8 小时。
+最可能的解释是：提交拿的是 v1 的产物，之后（22:03）又跑过一次，那次**没有提交**，
+所以 `lastRunTime` 变了、分数没变。但我**没有证据**证明那次跑的是 v2 还是单纯重跑，
+仓库里也没有那次运行的产物。因此这条照实记为"未澄清"，不拿它当结论依据。
+
+### v2 产物的哈希（R-06-1）
+
+| 文件 | 字节 | SHA-256（前 32） |
+| --- | --- | --- |
+| `submission.csv` | 17,229 | `c6290dd12434d9dd4374f5b28f3034ac` |
+| `submission_pre_strat.csv` | 17,229 | `c6290dd12434d9dd4374f5b28f3034ac` |
+| `submission_pre_overlay.csv` | 17,229 | `01449905af22cce7820c75c09b4a5973` |
+| `submission_before_vt.csv` | 17,287 | `522206f48dbdc3e6e26762f1f505757e` |
+| `submission_pre_apex_extlib.csv` | 17,303 | `b750da6dd520e9052b50816c0e7c3285` |
+| `submission_public0466.csv` | 17,303 | `0069938dadc8686f49a481244604ea55` |
+| `weak_group_audit.csv` | 10,997 | `e6876b3f3501e1553c10e726a74d30b9` |
+| `weak_group_diag.json` | 111 | `a6fccbdf049ff4687247532bc4714155` |
+
+前两行哈希完全相同，不是抄错：STRAT 那步 `changed: 0`，所以 `submission.csv` 就是 `pre_strat` 的副本。
 
 ## 卡点（每轮都要报，不藏）
 
