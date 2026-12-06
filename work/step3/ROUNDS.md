@@ -78,11 +78,76 @@ Notebook casmi26 0524 strat nobg | Version 1, SubmissionStatus.COMPLETE, 0.524,
 2. 等的同时做与分数无关的事：fuse75 队列的静态可行性核对，不占额度。
 3. 不再出现的旧口径：0.523 起点、45 条提交。
 
+## 第 23 轮 · v2 仍 PENDING；R-04-2 定案（评分重跑机制）；E1 消融开跑
+
+巡检时刻：2026-12-06 19:55–20:10 (+08)。本轮三件事：查 v2、查 R-04-2、把 fuse75 的 E1 推上去。
+
+### 1. v2 状态（每轮必报）
+
+| 项 | 值 |
+| --- | --- |
+| ref | `59435173` |
+| 提交时刻 | 2026-12-06 09:58:01Z（17:58 +08） |
+| 查询时刻 | 12:03Z（20:03 +08） |
+| 状态 | `SubmissionStatus.PENDING` |
+| 已等 | **2 小时 05 分** |
+| 公开分 | 无 |
+| 动作 | 不落分档、不重交、不改口径 |
+
+### 2. R-04-2 定案：不是矛盾，是两种 session 被当成一种
+
+三个硬事实（都能独立复算）：
+
+| 事实 | 查法 | 结果 |
+| --- | --- | --- |
+| A. `db31fa` 只有 1 个版本 | `kaggle kernels output …/db31fa/2` | `resource was not found`；`/1` 正常下载 → 版本参数被真实解析，v2 不存在 |
+| B. 是原 kernel，不是夜里重建 | `kernel-metadata.json` 的 `id_no` | 兄弟 `…as355` = 149817288，`…db31fa` = **149817914**（晚 626）；`strat-nobg` = 149935457 → 若删库重建，id_no 会落在 149935457 附近 |
+| C. 唯一版本的产物写于 22:48，且无 `submission.csv` | 拉 `/1` 产物看 mtime 与清单 | 34 MB 全部 mtime `2026-12-05 22:48`；有 `baseline_submission.csv`，**无 `submission.csv`** |
+
+解释：notebook 自己写明 `COMMIT_MODE='smoke'` + "the scoring rerun on the hidden test always runs in full" + "the hidden scoring rerun is not shown to anyone"。评分重跑的 `submission.csv` 被平台收走，不进可下载产物 → 22:03–22:48 那次是**评分重跑**，不是提交那次 commit 跑。
+
+时间线：`15:15:53Z 提交（v1 commit 产物）→ 排队 → 22:03:30Z 评分重跑开始（同一 version、新 session，故 lastRunTime 变而版本号不变）→ 22:48 写盘 → 随后 0.523 落到 59396904`。
+
+结论：**R-04-2 结案**，15:15:53 与 0.523 归属不变；22:03 是平台评分重跑。上一轮"又跑了一次没提交"方向对、机制错（不是人手重跑）。
+
+### 3. 新机制带来的两个改动
+
+1. **回执时延的归因改写**：不是"计分慢"，是 hidden-test 评分重跑在排队。r1 kernel 的 `lastRunTime` 到现在仍是 09:06（commit 跑那次），说明 v2 的评分重跑**还没开始** → v2 可能要等到 17:00Z 之后（次日 01:00 +08）。
+2. **留下可证伪预测**：v2 出分时，r1 kernel 的 `lastRunTime` 必然从 09:06 跳到评分重跑的开始时刻。下一轮核对；不成立则机制错。
+
+### 4. E1 消融（不依赖 v2 分数，先跑起来）
+
+| 项 | 值 |
+| --- | --- |
+| 改动 | `FR325_W 3.0 → 2.5`，只此一行；89 项常量、37 个单元逐项 diff 无其它变化 |
+| kernel | `jiangyunsheng0601/casmi26-fuse75-e1-fr325w-2-5` |
+| 开跑 | 2026-12-06 12:02:15Z |
+| 状态 | `KernelWorkerStatus.RUNNING`（12:03Z 查） |
+| 预计完成 | ~12:47Z（单轮 44.4 分钟） |
+| 推送件 SHA-256 | `633773f98cf879d0a6679990ca9f579c958cb1ac9a246cbaa3577c897880ff75` |
+| 额度 | **0**（只跑 kernel） |
+
+**推送坑（记下）**：`kaggle kernels push` 按 `title` 重新 slug 化生成实际 id；我填的 `…fr325w25` 与标题 slug `…fr325w-2-5` 不一致，kernel 建在前者之外，用原 id 查 status 直接 403。已把 `kernel-metadata.json` 的 `id` 改为真实 slug，否则下次 push 会再建一个新库。
+
+**E1 结束后的预注册处置**：① 拉产物，比 `submission_pre_fr325.csv` 与 `submission.csv` 的差异分子数；② 差异 0 → `FR325_W` 是平台区，E1/E2 一并判定，省 E2 额度；③ 差异 >0 → 用 1 条额度提交；④ 提交前先看 v2，v2 ≥ 0.535 则停手转交付。
+
+### 5. 本轮产出
+
+- `work/step3/REPORT.md` 重写为第 23 轮版（v2 机制、R-04-2 定案、E1 预注册）。
+- 本地新增：`kernels/fuse75-e1/`（notebook + 元数据）、`meta_0523/`（源 notebook + 元数据）、`tmp/k_db31fa{,_v1}/`（产物，未入库，34 MB）。
+- 提交额度消耗 **0**；新增 kernel 运行 1。
+
+### 6. 下一步
+
+1. 盯 E1（~12:47Z）→ 按第 4 节预注册处置。
+2. 盯 v2，出分即对号入座 + 核对第 3 节的预测。
+3. E1 之后再定 E4（`OUTSIDERS_PER_MOLECULE 20 → 30`，冲 Recall@25），仍是一次一个变量。
+
 ## 卡点（每轮都要报，不藏）
 
 | 项 | 现状 | 卡住什么 |
 | --- | --- | --- |
-| v2 回执 | `PENDING` 1h54m | 四档分档无法落；所有提分结论都不能下 |
+| v2 回执 | `PENDING` 2h05m（评分重跑未开始） | 四档分档无法落；所有提分结论都不能下 |
 | 提交额度 | v2 已交 1 次；历史 5 条 `COMPLETE` 无分为计分侧失败，非额度消耗 | 第 4 步实榜计分要规划次数 |
 | 数据集版本 | 已改快照 + `--check` 漂移检测 | 只能"漂移可见"，不能"漂移不发生" |
 | 本地环境 | 无竞赛数据；RTX 5060 Laptop 8GB | 本地重跑按项目口径不算证据 |
