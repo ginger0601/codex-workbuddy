@@ -1,0 +1,7 @@
+--- parent/cell0 (FR325_W=3.0)
++++ E1/cell0 (FR325_W=2.5)
+@@ -82,3 +82,3 @@
+ ENABLE_FR325 = True           # Rollback flag: set False to disable FR 3-25 fragment re-ranking
+-FR325_W = 3.0                 # Blend weight on within-list FRNet z-scores (key = -rank + W * z)
++FR325_W = 2.5                 # E1 ablation: 3.0 -> 2.5 (step3/EXPERIMENTS-fuse75.md)
+ FR325_BUDGET_S = 2400.0       # Max wall-clock budget for FR 3-25 fragment featurization & scoring
