@@ -23,11 +23,17 @@ NEW_CELL = '''# ===== Ours: the weak group (helper) =====
 # left rank 1 alone, positive spectra only. ishankarnick's board probes: in these lists the answer is at rank 1 or
 # missing (ranks 2-25 hold about 0.001), while everywhere else rank 2 holds about a tenth of the score.
 # {mark}
-# R1 repair, two levels (一审要求"存在性断言"，同时不能把 9 h 运行白扔)：
-#   STRICT_WEAK=True 且非 rerun  -> 任一快照缺失直接抛错，不让本轮带着错分组出 submission。这是提交运行的语义。
+# R1 repair, two levels (一审要求"存在性断言"，同时不能把整轮运行白扔)：
+#   STRICT_WEAK=True 且非 rerun  -> 必需快照缺失直接抛错，不让本轮带着错分组出 submission。这是提交运行的语义。
 #   rerun（IS_RERUN 为真）或 STRICT_WEAK=False -> 降级：缺证据记 unknown，unknown 不计入弱组，全部落审计表。
 # 原始缺陷：rd() 缺文件返回 {}，pr.get(m,x0) 与 cur.get(m,x0) 同时回落到 x0，判等恒真 -> 弱组膨胀。
-WEAK_SNAPSHOTS = ('submission_pre_apex_extlib.csv', 'submission_pre_uniq.csv', 'submission_before_vt.csv')
+# 2026-12-06 实测更正：本 notebook 从不写 submission_pre_uniq.csv（uniq 阶段就地改 submission.csv，
+# 日志只有 [uniq] status applied）。原清单把它列为必需，导致第 43 格整轮抛错。改成
+#   BEFORE_EXT = 唯一必需（外库之前）
+#   POST_EXT_CANDIDATES = 外库之后的可用快照，取第一个存在的（uniq 优先，否则 before_vt）
+# 两版 pipeline 都能跑，缺必需项才报。
+BEFORE_EXT = 'submission_pre_apex_extlib.csv'
+POST_EXT_CANDIDATES = ('submission_pre_uniq.csv', 'submission_before_vt.csv')
 STRICT_WEAK = True
 
 
@@ -39,7 +45,10 @@ def _weak_group(work='/kaggle/working', lib_tau=0.825, dump=True):
     sub = pd.read_csv(os.path.join(work, 'submission.csv'), dtype=str, keep_default_na=False)
     test = pd.read_parquet(os.path.join(str(COMP), 'test.parquet'), columns=['molecule_id', 'ionization_mode'])
     lm = pd.read_parquet(ev, columns=['molecule_id', 'library_max']).groupby('molecule_id').library_max.max().to_dict()
-    absent = [n for n in WEAK_SNAPSHOTS if not os.path.exists(os.path.join(work, n))]
+    post = next((n for n in POST_EXT_CANDIDATES if os.path.exists(os.path.join(work, n))), None)
+    absent = [n for n in (BEFORE_EXT, post) if n is None or not os.path.exists(os.path.join(work, n))]
+    if post is None:
+        absent = [BEFORE_EXT + ' / ' + '|'.join(POST_EXT_CANDIDATES) + ' (no post-extlib snapshot at all)']
     rerun = bool(globals().get('IS_RERUN'))
     if absent and STRICT_WEAK and not rerun:
         raise RuntimeError('[weak] snapshot(s) missing: %s -- refusing to group in the commit run; '
@@ -48,8 +57,10 @@ def _weak_group(work='/kaggle/working', lib_tau=0.825, dump=True):
         print('[weak] DEGRADED, missing=%s rerun=%s unknown counts as not-weak' % (absent, rerun), flush=True)
     rd = lambda p: (dict(pd.read_csv(p, dtype=str, keep_default_na=False).iloc[:, :2].values)
                     if os.path.exists(p) else {})
-    pr, cur, ref = (rd(os.path.join(work, n)) for n in
-                    ('submission_pre_apex_extlib.csv', 'submission_pre_uniq.csv', 'submission_before_vt.csv'))
+    pr, cur, ref = rd(os.path.join(work, BEFORE_EXT)), rd(os.path.join(work, post)) if post else {}, \
+        rd(os.path.join(work, 'submission_before_vt.csv'))
+    print('[weak] snapshots before=%s after=%s fallback=%s' % (BEFORE_EXT, post, 'submission_before_vt.csv'),
+          flush=True)
     po = test.assign(p=test.ionization_mode.astype(str).str.lower().str.startswith('pos')).groupby('molecule_id').p.all().to_dict()
     r1 = lambda s: s.split(';')[0]
     weak, unknown, no_lib = set(), 0, 0

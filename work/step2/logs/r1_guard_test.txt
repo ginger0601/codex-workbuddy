@@ -8,6 +8,10 @@
 {"case": "S8 rerun 缺快照 -> 降级不抛", "expect_raise": false, "got_raise": false, "pass_": true}
 {"case": "S9 手动关严格档 -> 降级", "expect_raise": false, "got_raise": false, "pass_": true}
 {"case": "S10 快照齐全 -> 不抛", "expect_raise": false, "got_raise": false, "pass_": true}
+{"case": "S11 uniq 缺失但 before_vt 在 -> 回退不抛", "post": "submission_before_vt.csv", "pass_": true}
+{"case": "S12 只剩 before_vt -> 仍可选", "post": "submission_before_vt.csv", "pass_": true}
+{"case": "S13 两个后置快照都没有 -> None 且提交运行必抛", "post": null, "raise_": true, "pass_": true}
+{"case": "S14 uniq 在 -> 优先用 uniq（更贴近外库效果）", "post": "submission_pre_uniq.csv", "pass_": true}
 
-10/10 passed
+14/14 passed
 R1 guard: OK（基线在 S3/S4 上确实把未知证据当成"首位未动"；补丁改为 unknown 不计弱组，并在提交运行缺快照时断言失败）

@@ -55,6 +55,17 @@ def should_raise(absent, strict=True, rerun=False):
     return bool(absent) and strict and not rerun
 
 
+POST_EXT_CANDIDATES = ('submission_pre_uniq.csv', 'submission_before_vt.csv')
+
+
+def resolve_post(exists):
+    """复刻补丁的版本自适应：外库之后第一个存在的快照；一个都没有就是 None。"""
+    for n in POST_EXT_CANDIDATES:
+        if n in exists:
+            return n
+    return None
+
+
 def main():
     ref = {'A': 'R1;R2', 'B': 'R1;R2', 'C': 'R1;R2', 'D': 'R1;R2', 'E': 'R1;R2', 'F': 'R1;R2'}
     pos = {k: True for k in ref}
@@ -106,6 +117,35 @@ def main():
         got = should_raise(**kw)
         res.append(dict(case=name, expect_raise=expect, got_raise=got, pass_=got == expect))
         print(json.dumps(res[-1], ensure_ascii=False))
+
+    # 2026-12-06 实测回归：本 notebook 不写 submission_pre_uniq.csv。
+    # 旧清单把它当必需 -> 整轮 RuntimeError（真实发生过，44 min 处）。
+    # 新逻辑：回退到 submission_before_vt.csv，不抛。
+    real = {'submission_pre_apex_extlib.csv', 'submission_before_vt.csv',
+            'submission_pre_overlay.csv', 'submission.csv'}
+    post = resolve_post(real)
+    res.append(dict(case='S11 uniq 缺失但 before_vt 在 -> 回退不抛', post=post,
+                    pass_=post == 'submission_before_vt.csv'))
+    print(json.dumps(res[-1], ensure_ascii=False))
+
+    only_before = {'submission_pre_apex_extlib.csv', 'submission_before_vt.csv'}
+    post2 = resolve_post(only_before)
+    res.append(dict(case='S12 只剩 before_vt -> 仍可选', post=post2,
+                    pass_=post2 == 'submission_before_vt.csv'))
+    print(json.dumps(res[-1], ensure_ascii=False))
+
+    none_post = {'submission_pre_apex_extlib.csv'}
+    post3 = resolve_post(none_post)
+    res.append(dict(case='S13 两个后置快照都没有 -> None 且提交运行必抛', post=post3,
+                    raise_=should_raise([post3] if post3 is None else []),
+                    pass_=post3 is None and should_raise([None])))
+    print(json.dumps(res[-1], ensure_ascii=False))
+
+    has_uniq = {'submission_pre_apex_extlib.csv', 'submission_pre_uniq.csv', 'submission_before_vt.csv'}
+    post4 = resolve_post(has_uniq)
+    res.append(dict(case='S14 uniq 在 -> 优先用 uniq（更贴近外库效果）', post=post4,
+                    pass_=post4 == 'submission_pre_uniq.csv'))
+    print(json.dumps(res[-1], ensure_ascii=False))
 
     bad = [r for r in res if not r['pass_']]
     print('\n%d/%d passed' % (len(res) - len(bad), len(res)))
