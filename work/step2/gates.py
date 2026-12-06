@@ -170,8 +170,16 @@ def main():
     json.dump(dict(columns=sorted(ev.columns), join_coverage=round(cov, 4), env=env,
                    configs=out, labels_used=bool(labels), weak_n=len(weak)),
               open(os.path.join(a.out, "gates.json"), "w"), indent=2)
-    pd.DataFrame([dict(molecule_id=k, **{kk: vv for kk, vv in v.items() if kk != "cand"})
-                  for k, v in feats.items()]).to_csv(os.path.join(a.out, "features.csv"), index=False)
+    flat = []
+    for k, v in feats.items():
+        c = v.get("cand") or {}
+        flat.append(dict(molecule_id=k, lead_key=v["lead_key"], lead_lib=v["lead_lib"],
+                         cand_key=c.get("key"), cand_lib=c.get("lib"),
+                         adduct_ok=(None if c.get("adduct") is None else 1),
+                         diag_diff=None, lib_max=v["lib_max"], in_list=v["in_list"],
+                         mapped=int(v["mapped"])))
+    # 契约：pairwise_ranker.py 直接吃这张表
+    pd.DataFrame(flat).to_csv(os.path.join(a.out, "features.csv"), index=False)
     return 0
 
 

@@ -1,0 +1,87 @@
+# 执行日志（第 2 步起，逐轮回写）
+
+> 本文件代替 issue 留言做主回写通道：GitHub 应用对 issue 写权限返回 `403 Resource not accessible by integration`，
+> 但 `contents` 写权限是通的，所以进度一律走 commit + 本文件，账目不清的地方以 commit 为准。
+
+## 第 1 轮 · R1 修复 + 固定候选池消融台
+
+**证据等级：代码静态 + 逻辑回归测试（6/6）。无运行证据，分数栏全部留空。**
+
+R1 的退化链路已复现完整：`rd()` 遇缺失文件返回 `{}` → `pr.get(m,x0)` 与 `cur.get(m,x0)` 同时回落到 `x0` → 两侧恒等 →
+「外库未动首位」对每个分子恒真 → 弱组从「低库谱 + 正离子 + 外库未动首位」膨胀为「低库谱 + 正离子」→
+第 45 格把整群拉回 `submission_pre_overlay.csv`。
+
+处理方式：**缺失即未知，未知不计入弱组**，同时逐分子落审计表。
+
+| 点 | 改前 | 改后 |
+| --- | --- | --- |
+| 快照缺失 / 分子不在表内 | 判等 → 进弱组 | 记 `unknown`，不进弱组 |
+| 审计 | 无 | `weak_group_audit.csv` + `weak_group_diag.json` |
+| 异常 | 无 | 不抛，只计数 |
+
+选「不抛异常」的理由：这里抛出去会连 `submission.csv` 与 9 小时成果一起废掉。宁可少分一组，不让整轮跑空。
+
+回归测试（`r1_guard_test.py`，纯 stdlib）：
+
+| 场景 | 基线判定 | 补丁判定 | 结论 |
+| --- | --- | --- | --- |
+| S3 快照文件缺失 | 3 个全误判为弱组 | 0 弱组 / 3 unknown | 已纠正 |
+| S4 分子不在快照内 | 多判 1 个 | 纠正 | 已纠正 |
+| S1 / S2 / S5 / S6 | 与补丁一致 | 一致 | 无回归 |
+
+补丁只动第 43 格：`80965df5…2548e38` → `adc8a9f0…1964dd2`；签名向后兼容，第 45 格无需改。
+
+消融梯子（固定候选池，纯排序）：
+
+| 阶段 | 文件 | 开关 |
+| --- | --- | --- |
+| S0 | `submission_pre_overlay.csv` | — |
+| S1 | `submission_pre_an2.csv` | overlay = S1−S0 |
+| S2 | `submission_pre_icegl2.csv` | an2 = S2−S1 |
+| S3 | `submission_pre_strat.csv` | icegl = S3−S2 |
+| S4 | `submission.csv` | strat = S4−S3 |
+
+指标口径：弱组/非弱组分别出 Top-1、Recall@25、MRR@25；每开关记换对/换错/首位变动/净 ΔRR；
+分母只算被真值覆盖的分子；无真值时不填 MRR，只出结构统计。
+
+## 第 2 轮 · 首位门控
+
+`gates.py`：G0 无可换候选 / 首位无法映射 → G1 库谱盾（`lead_lib ≥ 0.90`）→ G2 库谱已命中（`lib_max ≥ 0.825`）
+→ G3 库谱分差（`cand_lib ≥ lead_lib + gap_min`）→ G4 加合物一致性。每次决定记原因，`--sweep` 枚举盾/分差两档。
+
+字段策略：必需列 `molecule_id / library_max / main_rank / metric_key` 缺一即失败；可选列（`adduct`、诊断碎片）靠列名探测，
+探不到就标 `skipped`。启动第一行打印真实 schema，**不猜列名** —— 猜错的代价是跑完 9 小时才发现整条门控走空特征。
+
+## 第 3 轮 · 开发集 / 留出集划分
+
+`split_dev_holdout.py`：结构键（InChIKey14，无 RDKit 退化规范化 SMILES）整块哈希，同一结构不跨集。
+自测：600 组、留出占比 0.316、跨集泄漏 0、同 seed 可复现（`logs/split_selftest.txt`）。二审必查的泄漏项。
+
+## 第 4 轮 · 排序模型骨架
+
+`pairwise_ranker.py`：吃 `gates.py` 落下的 `features.csv`（契约：`molecule_id / lead_key / cand_key / lead_lib /
+cand_lib / lib_max / in_list`），三组对照 RULE / LOGIT / LGBM LambdaRank，缺库则标 `skipped` 不静默降级。
+
+口径分开写：换对换错与 `net_hits` 在这张 pair 表上算；ΔRR 必须有完整候选列表，由 `stage_ablation.py` 出。
+两处不共用"MRR"这个栏名，避免拿 ±1 的粗算冒充分数。
+
+---
+
+## 卡点（每轮都要报，不藏）
+
+| 项 | 现状 | 卡住什么 |
+| --- | --- | --- |
+| Kaggle 凭据 | `~/.kaggle` 空，CLI `Authentication required`，无 `KAGGLE_API_TOKEN` | 跑不了 kernel → 拿不到阶段快照 → 消融台零数据；不能提交 → 0.535 无从验证 |
+| 18 个数据源版本 | 无 lock，静态只见 5 个显式目录 | 复现差异无法与代码改动分离 |
+| 本地环境 | 无 pandas/pyarrow/RDKit/竞赛数据；RTX 5060 Laptop 8 GB | 本地重跑按项目口径不算证据 |
+| 提交额度 | 未授权 | 第 4 步实榜计分 |
+
+凭据到位后第一条命令（顺序不能换）：
+
+```bash
+kaggle kernels push -p .          # 先跑通基线 + R1 补丁，确认阶段快照齐全
+python work/step2/stage_ablation.py --work /kaggle/working --out run_<date>
+kaggle competitions submit -c enveda-CASMI26-molecule-id-mass-spectra -f submission.csv -m "r1+base"
+```
+
+第一条命令的产物必须包含 S0–S4 五个快照与 `weak_group_audit.csv`，缺任何一个都不许进第二条。
