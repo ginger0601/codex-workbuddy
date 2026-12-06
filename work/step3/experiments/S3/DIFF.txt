@@ -1,0 +1,7 @@
+# S3 single-knob diff vs 0.526 reference
+
+# ICE 0.25->0.175, GL 0.25->0.175, V10 0.22->0.37 (sum 1.00)
+# changed lines: 1 of 860
+
+L809 -  _sdicts, _lams = [_id, _gd, _v10d, _v9d, _cd, _v11d], [0.25, 0.25, 0.22, 0.10, 0.10, 0.08]; _audit['n_pos_fused'] += 1
+L809 +  _sdicts, _lams = [_id, _gd, _v10d, _v9d, _cd, _v11d], [0.175, 0.175, 0.37, 0.10, 0.10, 0.08]; _audit['n_pos_fused'] += 1

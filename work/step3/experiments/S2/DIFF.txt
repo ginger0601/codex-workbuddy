@@ -1,0 +1,7 @@
+# S2 single-knob diff vs 0.526 reference
+
+# V11 0.08 -> 0.15, V10 0.22 -> 0.15 (sum 1.00)
+# changed lines: 1 of 860
+
+L809 -  _sdicts, _lams = [_id, _gd, _v10d, _v9d, _cd, _v11d], [0.25, 0.25, 0.22, 0.10, 0.10, 0.08]; _audit['n_pos_fused'] += 1
+L809 +  _sdicts, _lams = [_id, _gd, _v10d, _v9d, _cd, _v11d], [0.25, 0.25, 0.15, 0.10, 0.10, 0.15]; _audit['n_pos_fused'] += 1
