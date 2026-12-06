@@ -1,0 +1,102 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""R1 逻辑回归测试。只用标准库，不需要 pandas / parquet / 数据。
+
+对照的是两套判定：
+  OLD = 基线的 `_weak_group()`：rd() 缺文件返回 {}，get(m, x0) 两侧同时回落到 x0 -> 判等 -> 弱组。
+  NEW = 补丁后的版本：快照里没有这个分子，就是"证据缺失"，不计入弱组。
+
+跑法：python r1_guard_test.py   退出码 0 表示全部场景符合预期。
+"""
+import json
+
+LIB_TAU = 0.825
+
+
+def old_weak(rows, pr, cur, ref, lm, pos):
+    """基线逻辑的复刻（只保留判等那一段）。"""
+    out = set()
+    for m, x in rows:
+        x0 = ref.get(m, x)
+        r1 = lambda s: s.split(';')[0]
+        if not lm.get(m, 0.0) >= LIB_TAU and r1(pr.get(m, x0)) == r1(cur.get(m, x0)) and bool(pos.get(m, False)):
+            out.add(m)
+    return out, 0
+
+
+def new_weak(rows, pr, cur, ref, lm, pos):
+    """补丁后逻辑：证据缺失 -> unknown -> 不算弱组。"""
+    out, unknown = set(), 0
+    for m, x in rows:
+        x0 = ref.get(m, x)
+        r1 = lambda s: s.split(';')[0]
+        low_lib = lm.get(m, 0.0) < LIB_TAU
+        if m not in pr or m not in cur:
+            unknown += 1
+            continue
+        if low_lib and r1(pr[m]) == r1(cur[m]) and bool(pos.get(m, False)):
+            out.add(m)
+    return out, unknown
+
+
+def case(name, rows, pr, cur, ref, lm, pos, expect_new, expect_unknown, expect_old=None):
+    o, _ = old_weak(rows, pr, cur, ref, lm, pos)
+    n, unk = new_weak(rows, pr, cur, ref, lm, pos)
+    ok = (n == set(expect_new)) and (unk == expect_unknown)
+    if expect_old is not None:
+        ok = ok and (o == set(expect_old))
+    return dict(case=name, new=sorted(n), old=sorted(o), unknown=unk,
+                expect_new=sorted(expect_new), expect_old=(None if expect_old is None else sorted(expect_old)),
+                pass_=ok)
+
+
+def main():
+    ref = {'A': 'R1;R2', 'B': 'R1;R2', 'C': 'R1;R2', 'D': 'R1;R2', 'E': 'R1;R2', 'F': 'R1;R2'}
+    pos = {k: True for k in ref}
+    lm = {'A': 0.10, 'B': 0.10, 'C': 0.10, 'D': 0.10, 'E': 0.90, 'F': 0.10}
+    rows = [(k, v) for k, v in ref.items()]
+
+    res = []
+    # 场景 1：两路快照都在，首位没动 -> 弱组，新旧一致
+    pr = {'A': 'R1;R9', 'B': 'R1;R9'}
+    cur = {'A': 'R1;R9', 'B': 'R1;R9'}
+    res.append(case('S1 证据齐全/首位未动', rows[:2], pr, cur, ref, lm, pos,
+                    expect_new={'A', 'B'}, expect_unknown=0, expect_old={'A', 'B'}))
+
+    # 场景 2：外库动了首位 -> 不是弱组
+    cur2 = {'A': 'R9;R1', 'B': 'R1;R9'}
+    res.append(case('S2 外库换了首位', rows[:2], pr, cur2, ref, lm, pos,
+                    expect_new={'B'}, expect_unknown=0, expect_old={'B'}))
+
+    # 场景 3：快照文件整个缺失（rd 返回 {}）-> 基线把所有人判成弱组，补丁全部记 unknown
+    res.append(case('S3 快照文件缺失', rows[:3], {}, {}, ref, lm, pos,
+                    expect_new=set(), expect_unknown=3, expect_old={'A', 'B', 'C'}))
+
+    # 场景 4：文件在、但这个分子不在表里 -> 同样是未知
+    pr4 = {'A': 'R1;R9'}
+    cur4 = {'A': 'R1;R9'}
+    res.append(case('S4 分子不在快照内', rows[:2], pr4, cur4, ref, lm, pos,
+                    expect_new={'A'}, expect_unknown=1, expect_old={'A', 'B'}))
+
+    # 场景 5：库谱够高 -> 无论首位如何都不是弱组
+    res.append(case('S5 库谱命中高', [rows[4]], {'E': 'R1;R9'}, {'E': 'R1;R9'}, ref, lm, pos,
+                    expect_new=set(), expect_unknown=0, expect_old=set()))
+
+    # 场景 6：负离子谱 -> 不进弱组
+    pos6 = dict(pos); pos6['F'] = False
+    res.append(case('S6 非正离子', [rows[5]], {'F': 'R1;R9'}, {'F': 'R1;R9'}, ref, lm, pos6,
+                    expect_new=set(), expect_unknown=0, expect_old=set()))
+
+    for r in res:
+        print(json.dumps(r, ensure_ascii=False))
+    bad = [r for r in res if not r['pass_']]
+    print('\n%d/%d passed' % (len(res) - len(bad), len(res)))
+    if bad:
+        print('FAILED:', [r['case'] for r in bad])
+        return 1
+    print('R1 guard: OK（基线在 S3/S4 上确实把未知证据当成"首位未动"，补丁已纠正）')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

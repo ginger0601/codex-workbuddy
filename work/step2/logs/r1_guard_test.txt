@@ -1,0 +1,9 @@
+{"case": "S1 证据齐全/首位未动", "new": ["A", "B"], "old": ["A", "B"], "unknown": 0, "expect_new": ["A", "B"], "expect_old": ["A", "B"], "pass_": true}
+{"case": "S2 外库换了首位", "new": ["B"], "old": ["B"], "unknown": 0, "expect_new": ["B"], "expect_old": ["B"], "pass_": true}
+{"case": "S3 快照文件缺失", "new": [], "old": ["A", "B", "C"], "unknown": 3, "expect_new": [], "expect_old": ["A", "B", "C"], "pass_": true}
+{"case": "S4 分子不在快照内", "new": ["A"], "old": ["A", "B"], "unknown": 1, "expect_new": ["A"], "expect_old": ["A", "B"], "pass_": true}
+{"case": "S5 库谱命中高", "new": [], "old": [], "unknown": 0, "expect_new": [], "expect_old": [], "pass_": true}
+{"case": "S6 非正离子", "new": [], "old": [], "unknown": 0, "expect_new": [], "expect_old": [], "pass_": true}
+
+6/6 passed
+R1 guard: OK（基线在 S3/S4 上确实把未知证据当成"首位未动"，补丁已纠正）

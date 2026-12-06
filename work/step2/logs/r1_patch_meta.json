@@ -1,0 +1,8 @@
+{
+  "source": "work/step1/baseline/casmi26-0524-strat-nobg.ipynb",
+  "source_sha256": "80965df59efccd032ba845805ce327e95fe2546d8c2c207c65afaf7ba2548e38",
+  "patched": "work/step2/patched/casmi26-0524-strat-nobg-r1.ipynb",
+  "patched_sha256": "adc8a9f0632af81f6e73af1ce1df6cc9158f7addb8dc4cef268c5aa581964dd2",
+  "cell": 43,
+  "mark": "[R1-FIX]"
+}

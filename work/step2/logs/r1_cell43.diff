@@ -1,0 +1,70 @@
+--- cell43/original
++++ cell43/R1-fix
+@@ -2,21 +2,59 @@
+ # The virtual tier's 'restpos' stratum, recomputed from the same files: no library match >= 0.825, the external library
+ # left rank 1 alone, positive spectra only. ishankarnick's board probes: in these lists the answer is at rank 1 or
+ # missing (ranks 2-25 hold about 0.001), while everywhere else rank 2 holds about a tenth of the score.
+-def _weak_group(work='/kaggle/working', lib_tau=0.825):
++# [R1-FIX]
++# R1 repair: a snapshot file that is absent used to read as "rank 1 unchanged" ({} fallback made both sides equal to
++# x0), which silently enlarged the weak group and pulled a whole cohort back to an old list. Missing evidence is now
++# UNKNOWN, and unknown never counts as weak. We do not raise at runtime: a hard failure here throws away a 9 h run,
++# which costs more than a conservative grouping. Everything is counted and dumped instead.
++WEAK_SNAPSHOTS = ('submission_pre_apex_extlib.csv', 'submission_pre_uniq.csv', 'submission_before_vt.csv')
++
++
++def _weak_group(work='/kaggle/working', lib_tau=0.825, dump=True):
++    import json
+     import os
+     import pandas as pd
+-    ev, pre, pu, bv = (os.path.join(work, n) for n in ('frozen_candidate_evidence.parquet', 'submission_pre_apex_extlib.csv',
+-                                                       'submission_pre_uniq.csv', 'submission_before_vt.csv'))
++    ev = os.path.join(work, 'frozen_candidate_evidence.parquet')
+     sub = pd.read_csv(os.path.join(work, 'submission.csv'), dtype=str, keep_default_na=False)
+     test = pd.read_parquet(os.path.join(str(COMP), 'test.parquet'), columns=['molecule_id', 'ionization_mode'])
+     lm = pd.read_parquet(ev, columns=['molecule_id', 'library_max']).groupby('molecule_id').library_max.max().to_dict()
+-    rd = lambda p: dict(pd.read_csv(p, dtype=str, keep_default_na=False).iloc[:, :2].values) if os.path.exists(p) else {}
+-    pr, cur, ref = rd(pre), rd(pu), rd(bv)
++    absent = [n for n in WEAK_SNAPSHOTS if not os.path.exists(os.path.join(work, n))]
++    rd = lambda p: (dict(pd.read_csv(p, dtype=str, keep_default_na=False).iloc[:, :2].values)
++                    if os.path.exists(p) else {})
++    pr, cur, ref = (rd(os.path.join(work, n)) for n in
++                    ('submission_pre_apex_extlib.csv', 'submission_pre_uniq.csv', 'submission_before_vt.csv'))
+     po = test.assign(p=test.ionization_mode.astype(str).str.lower().str.startswith('pos')).groupby('molecule_id').p.all().to_dict()
+     r1 = lambda s: s.split(';')[0]
+-    weak = set()
++    weak, unknown, no_lib = set(), 0, 0
++    rows = []
+     for m, x in zip(sub.molecule_id, sub.smiles):
++        m = str(m)
+         x0 = ref.get(m, x)
+-        if not lm.get(m, 0.0) >= lib_tau and r1(pr.get(m, x0)) == r1(cur.get(m, x0)) and bool(po.get(m, False)):
+-            weak.add(str(m))
++        low_lib = lm.get(m, 0.0) < lib_tau
++        pos = bool(po.get(m, False))
++        if low_lib:
++            no_lib += 1
++        # R1: evidence absent in either snapshot is unknown, not "unchanged".
++        if m not in pr or m not in cur:
++            unknown += 1
++            rows.append((m, 0, ('no_evidence' if low_lib and pos else 'not_applicable')))
++            continue
++        same = r1(pr[m]) == r1(cur[m])
++        is_weak = int(bool(low_lib and same and pos))
++        if is_weak:
++            weak.add(m)
++        rows.append((m, is_weak, 'low_lib_same_r1_pos' if is_weak else 'rejected'))
++    diag = dict(molecules=len(sub), weak=len(weak), unknown_evidence=unknown, low_library=no_lib,
++                snapshots_missing=absent)
++    print('[weak]', json.dumps(diag), flush=True)
++    globals()['_WEAK_DIAG'] = diag
++    if dump:
++        try:
++            out = os.path.join(work, 'weak_group_audit.csv')
++            pd.DataFrame(rows, columns=['molecule_id', 'is_weak', 'reason']).to_csv(out, index=False)
++            with open(os.path.join(work, 'weak_group_diag.json'), 'w') as f:
++                json.dump(diag, f, indent=2)
++            print('[weak] audit written', out, flush=True)
++        except Exception as e:  # audit must never break the run
++            print('[weak] audit skipped:', e, flush=True)
+     return weak
