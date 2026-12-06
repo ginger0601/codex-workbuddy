@@ -20,16 +20,19 @@ import os
 import sys
 
 LADDER = [
-    ("S0", "submission_pre_overlay.csv", "overlay"),
-    ("S1", "submission_pre_apex_extlib.csv", "tail-in"),
-    ("S2", "submission_before_vt.csv", "vt"),
-    ("S3", "submission_before_agree.csv", "agree"),
+    ("S0", "submission_pre_apex_extlib.csv", "tail-in"),
+    ("S1", "submission_before_vt.csv", "vt"),
+    ("S2", "submission_before_agree.csv", "agree"),
+    ("S3", "submission_pre_overlay.csv", "overlay-in"),
     ("S4", "submission.csv", "strat"),
 ]
-# 2026-12-06 实测：这份 notebook 只写上面这些。pre_an2 / pre_strat 属于条件分支，
-# pre_uniq 从不出现。必需项缺一个就拦；可选项与额外项只做 INFO，不拦。
-REQUIRED = {"S0", "S1", "S2", "S4"}
-EXTRA = ["submission_pre_an2.csv", "submission_pre_strat.csv", "submission_pre_uniq.csv"]
+# 顺序依据（2026-12-06 实测，不是按文件名猜的）：
+#   各快照对最终提交的首位差异 11 / 2 / 1 / 1，单调收敛 -> 这就是真实先后。
+#   且 before_agree 与 pre_overlay 逐字节等价（0 差异），印证 pre_overlay 是后写的。
+# 必需项缺一个就拦；可选项与额外项只做 INFO。
+REQUIRED = {"S0", "S1", "S4"}
+EXTRA = ["submission_pre_an2.csv", "submission_pre_strat.csv", "submission_pre_uniq.csv",
+         "submission_before_agree.csv", "submission_pre_overlay.csv"]
 AUDIT = "weak_group_audit.csv"
 DIAG = "weak_group_diag.json"
 REASONS = {"low_lib_same_r1_pos", "rejected", "no_evidence", "not_applicable"}

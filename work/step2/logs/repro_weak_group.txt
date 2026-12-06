@@ -1,10 +1,10 @@
 ## 1. 逐级结构差异
 | 切换 | 行变化 | 首位变动 | 占比 |
 | --- | --- | --- | --- |
-| pre_overlay -> pre_apex_extlib | 12 | 11 | 12/400 |
 | pre_apex_extlib -> before_vt | 12 | 11 | 12/400 |
 | before_vt -> before_agree | 12 | 3 | 12/400 |
-| before_agree -> final | 12 | 1 | 12/400 |
+| before_agree -> pre_overlay | 0 | 0 | 0/400 |
+| pre_overlay -> final | 12 | 1 | 12/400 |
 
 ## 2. 弱组复算（未过滤离子模式）
 | 指标 | 值 |

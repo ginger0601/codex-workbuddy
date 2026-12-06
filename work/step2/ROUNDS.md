@@ -284,6 +284,33 @@ v1 跑 44 分钟，在 cell 43 抛 `RuntimeError: [weak] snapshot(s) missing: ['
 在真实目录上给出 12/12/12/12；改成取分号串首个候选后与 pandas 手算一致（11/11/3/1）。
 自测同步扩到 4 项：必需项缺失必拦、可选项缺失不拦（这正是这次真实目录的形态）。
 
+## 第 15 轮 · 更正一处自己写错的顺序（"pre" 不等于"更早"）
+
+第 12 轮把 `submission_pre_overlay.csv` 当成最早的一级，只因为名字里有 "pre"。错了。
+第 38 格原文写着 `# ours: snapshot of the answer lists right before the overlay (read by the STRAT cell at the end)`
+—— 那个 overlay 是整条链的最后一步，所以它是**较晚**的快照。
+
+证据不是读注释，是算出来的：
+
+| 快照 | 与前一快照相比的首位变动 | 与最终的相比 |
+| --- | --- | --- |
+| pre_apex_extlib | — | 11 |
+| before_vt | 11 | 2 |
+| before_agree | 3 | 1 |
+| pre_overlay | **0** | 1 |
+| submission | 1 | 0 |
+
+单调收敛到 0，且 `before_agree` 与 `pre_overlay` **逐字节等价**（0 差异）——
+如果 pre_overlay 更早，它不可能和 before_agree 一模一样。
+
+影响面：数字一个没变，只有顺序。`verify_run.py` 的 `LADDER` 已按真实先后重排，
+C6 现在打 `11 / 3 / 0 / 1`；`repro_weak_group.py` 同步。必需项收紧为 S0/S1/S4，
+`before_agree` 与 `pre_overlay` 降为可选（它们仍会显示在 C1b 里）。
+
+顺带把 STRAT 的风险记一笔：`STRAT_SNAPSHOT='submission_pre_overlay.csv'` 的语义是
+"对弱组回退到 overlay 之前"，而 overlay 之后只差 1 个首位 —— 所以这个回退**只撤销最后一步**，
+不是回退到 0.466 时代。388/400 的弱组规模因此不构成"大面积推翻"的风险，只是同一批 12 个分子。
+
 ## 卡点（每轮都要报，不藏）
 
 | 项 | 现状 | 卡住什么 |

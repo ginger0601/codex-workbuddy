@@ -63,12 +63,20 @@ S12 只剩 before_vt 仍可选，S13 两个都没有则 None 且提交运行必�
 
 ### 4.1 尾部每一级只动 12 个分子
 
+顺序不是按文件名猜的：各快照对最终提交的首位差异是 11 / 2 / 1 / 1，单调收敛；
+而且 `before_agree` 与 `pre_overlay` **逐字节等价**（0 差异），说明 `pre_overlay`
+（第 38 格写的，"right before the overlay"）确实更晚。真实链条：
+
 | 切换 | 行变化 | 首位变动 |
 | --- | --- | --- |
-| pre_overlay → pre_apex_extlib | 12 / 400 | 11 |
 | pre_apex_extlib → before_vt | 12 / 400 | 11 |
 | before_vt → before_agree | 12 / 400 | 3 |
-| before_agree → submission | 12 / 400 | 1 |
+| before_agree → pre_overlay | 0 / 400 | 0 |
+| pre_overlay → submission（strat） | 12 / 400 | 1 |
+
+第一版记录把 `pre_overlay` 当成最早的一级，理由是名字里带 "pre"。那是错的 ——
+第 38 格写明它是"overlay 之前的快照"，而那个 overlay 是整条链的最后一步。
+数字本身没变，顺序全反了，已在 `ROUNDS.md` 第 15 轮更正，`verify_run.py` 的 `LADDER` 同步改。
 
 动的永远是同一批 12 个 —— 与日志里 `library-hit molecules 12`、各模块 `molecules 12` 对得上，
 就是 `library_max ≥ 0.9` 的那 12 个。覆盖率 12/400 = **3%**。

@@ -28,10 +28,12 @@ def main():
         return 2
 
     d = a.dir
-    ladder = [("pre_overlay", "submission_pre_overlay.csv"),
-              ("pre_apex_extlib", "submission_pre_apex_extlib.csv"),
+    # 真实先后（2026-12-06 实测：各快照对最终的首位差异 11/2/1/1 单调收敛，
+    # 且 before_agree 与 pre_overlay 逐字节等价）
+    ladder = [("pre_apex_extlib", "submission_pre_apex_extlib.csv"),
               ("before_vt", "submission_before_vt.csv"),
               ("before_agree", "submission_before_agree.csv"),
+              ("pre_overlay", "submission_pre_overlay.csv"),
               ("final", "submission.csv")]
     data = {}
     for name, f in ladder:

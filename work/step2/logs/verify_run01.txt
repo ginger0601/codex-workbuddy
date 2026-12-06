@@ -1,13 +1,13 @@
 ==========================================================================
 verify_run  work/step2/run01   id_column=molecule_id
 ==========================================================================
-PASS C1 snapshots present               4/4 required present
-PASS C1b optional snapshots             absent_optional=[] extra_present=[]
+PASS C1 snapshots present               3/3 required present
+PASS C1b optional snapshots             absent_optional=[] extra_present=['submission_before_agree.csv', 'submission_pre_overlay.csv']
 PASS C2 row counts equal                {"S0": 400, "S1": 400, "S2": 400, "S3": 400, "S4": 400}
 PASS C3 column counts equal             {"S0": 2, "S1": 2, "S2": 2, "S3": 2, "S4": 2}
 PASS C4 id sets identical               id_column=molecule_id diffs={"S0": 0, "S1": 0, "S2": 0, "S3": 0, "S4": 0}
 PASS C5 no empty id/top1 cell           {"S0": 0, "S1": 0, "S2": 0, "S3": 0, "S4": 0}
-PASS C6 top1 moves                      {"S0->S1(tail-in)": 11, "S1->S2(vt)": 11, "S2->S3(agree)": 3, "S3->S4(strat)": 1}
+PASS C6 top1 moves                      {"S0->S1(vt)": 11, "S1->S2(agree)": 3, "S2->S3(overlay-in)": 0, "S3->S4(strat)": 1}
 FAIL C7 audit csv                       weak_group_audit.csv missing
 FAIL C8 diag says no snapshot missing   snapshots_missing=null
 --------------------------------------------------------------------------
