@@ -1,0 +1,18 @@
+[input] labels=40 weak=8
+# 阶段消融（固定候选池）
+
+| 阶段 | 分子 | Top-1 | Recall@25 | MRR@25 | 空行 | 行内重复结构 |
+|---|---|---|---|---|---|---|
+| pre_overlay | 40 | 0.0 | 1.0 | 0.333333 | 0 | 0 |
+| pre_an2 | 40 | 0.25 | 1.0 | 0.5 | 0 | 0 |
+| pre_icegl2 | 40 | 0.35 | 1.0 | 0.566667 | 0 | 0 |
+| pre_strat | 40 | 0.3 | 1.0 | 0.541667 | 0 | 0 |
+| final | 40 | 0.25 | 1.0 | 0.508333 | 0 | 0 |
+
+| 开关 | 组 | 换位 | 换对 | 换错 | 首位变动 | 净 MRR |
+|---|---|---|---|---|---|---|
+[metrics] {'pre_overlay': (0.0, 0.333333), 'pre_an2': (0.25, 0.5), 'pre_icegl2': (0.35, 0.566667), 'pre_strat': (0.3, 0.541667), 'final': (0.25, 0.508333)}
+[switch] {'overlay': 6.666667, 'an2': 2.666667, 'icegl': -1.0, 'strat': -1.333333}
+[groups] weak {'stage': 'final', 'group': 'weak', 'n': 8, 'scored': 8, 'top1': 0.5, 'recall25': 1.0, 'mrr25': 0.708333} 
+[groups] nonweak {'stage': 'final', 'group': 'nonweak', 'n': 32, 'scored': 32, 'top1': 0.1875, 'recall25': 1.0, 'mrr25': 0.458333}
+PASS · 21 checks, 0 failures
