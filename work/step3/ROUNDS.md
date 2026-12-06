@@ -1282,3 +1282,7 @@ PUSH RESULT: Kernel version 1 successfully pushed.  Please check progress at htt
 5. 需要用户裁量（非阻塞）：网页端 Stop 掉 `casmi-e159-0524-strat-keep1-6p-as355` 那条 9 小时的重跑，S2 就能提前拿到 GPU。
 
 **补记（2026-12-06 22:55Z，同轮更正）**：§9 写的"E4 的 `submission.csv` 已下载留档"**不准确**。实际状态是 `kaggle kernels output` 正在把 `work/e4-out/` 拉下来（22:36Z 起，已落 **1.2 GB**），**`submission.csv` 到 22:55Z 仍未出现**。E4 转 COMPLETE 只证明 run 正常结束，产物是否含完整 `submission.csv` 仍是 **UNVERIFIED**，等下载完再核。原句不改，以此条为准；E4 本轮本来就不提交，不影响额度与 S2 决策。
+
+**补记二（2026-12-06 23:00Z）**：E4 产物下载连续 **15 分钟零增长**（停在 1.2 GB），无 `submission.csv`，已 `kill` 掉。判定为传输侧挂住，非 kernel 失败。E4 的完整产物与 `submission.csv` 是否能取到 → 记 **UNVERIFIED**，下轮重试；本轮不提交 E4，不影响决策。
+
+**另一处结构观察（下轮要紧）**：S2 在 22:35:34 推开之后就占了刚释放的那一格，于是又回到 **QUEUED 2 / RUNNING 0**——S2 与那条 9h 的同名重跑互相压着，谁也起不来。E4 之所以能跑，是因为当时只有它一条在队首被调度。这说明本账号的瓶颈不是"排队长"而是"同时两条 queued 就都停在门口"，**下次再推新 kernel 前必须先让队列清零**，否则等于把自己堵住。这条已写进下一轮必做第 1 条。
