@@ -46,9 +46,51 @@ python work/step2/stage_ablation.py --work run_v2 --out run_v2/ablation
 
 推送前后各比对一次这个哈希。名字相同、目录不同的两份 notebook 已经坑过一次（第 16 轮）。
 
-## 5. 待填
+## 5. 结果（v2 = COMPLETE）
 
-- [ ] v2 终态（COMPLETE / ERROR）
-- [ ] 产物清单与 `weak_group_audit.csv` 的弱组规模
-- [ ] `verify_run.py` 结果
-- [ ] 公榜分数（提交后才填）
+终态：**COMPLETE**，末行 `2720s` 是 cell 43 那块跑完的时间，总 2730 s ≈ **45.5 分钟**。
+
+### 5.1 本轮日志里的硬事实
+
+```
+[weak] snapshots before=submission_pre_apex_extlib.csv after=submission_before_vt.csv fallback=submission_before_vt.csv
+[weak] {"molecules": 400, "weak": 270, "unknown_evidence": 0, "low_library": 388, "snapshots_missing": []}
+[strat] applied: {"group": "weak", "snapshot": "submission_pre_overlay.csv", "molecules": 400,
+                  "weak": 270, "picked": 270, "changed": 0, "rank1_changed": 0, "missing": 0}
+```
+
+三条连起来读：版本自适应按设计回落到 `before_vt`（`pre_uniq` 确实不存在，本次产出里也没有这个文件）；
+R1 修好后弱组是 **270/400**，`unknown_evidence` 为 **0** —— 没有一条是靠"缺文件当没变"混进来的；
+然后 STRAT 对 270 个分子**一个都没改**。
+
+也就是说：这一轮实际生效的改动全部来自 STRAT 之前的层，末尾那道分组回退是空转的。
+`changed: 0` 不是失败，是这道策略在本配置下**没有可改的东西**——它把弱组回退到 `pre_overlay`，
+而 `pre_overlay` 与 `before_agree` 逐字节等价，能退的余地本来就只有 1 个首位。
+
+### 5.2 提交文件与本 notebook 自称的 0.466 公开文件
+
+| 对比 | 结果 |
+| --- | --- |
+| 行数 / 分子集合 | 400 / 完全一致 |
+| 与 `submission_public0466.csv` 不同行 | **12** |
+| 其中首位不同的 | **11** |
+| 与 `submission_pre_strat.csv` | 逐字节一致（印证 `changed: 0`） |
+| 与 `submission_pre_overlay.csv` | 不同 |
+
+12 行 / 11 个首位，和 RUN-01 §4.1 算出来的尾部规模对得上：
+这条 pipeline 能动的地方就是那 12 个 `library_max ≥ 0.9` 的分子。
+
+### 5.3 门禁
+
+`verify_run.py --work run_v2c`：**8/8 通过**（C1/C1b/C2/C3/C4/C5/C6/C7/C7b/C8）。
+C6 打出 `S0->S1(vt) 11 / S3->S4(strat) 1`；C7b 审计表 weak=270 与 diag 一致；
+C8 `snapshots_missing=[]`。缺的可选项只有 `submission_before_agree.csv`（本轮未单独落盘）。
+
+到这一步，"跑完了"和"跑对了"是两件事，两件都成立。
+
+## 6. 待填
+
+- [x] v2 终态：COMPLETE（45.5 分钟）
+- [x] 产物清单与弱组规模：weak 270 / low_library 388 / unknown 0
+- [x] `verify_run.py`：8/8
+- [ ] 公榜分数（已提交，等回执）
