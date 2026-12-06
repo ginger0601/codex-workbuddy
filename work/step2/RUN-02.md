@@ -34,7 +34,19 @@ python work/step2/stage_ablation.py --work run_v2 --out run_v2/ablation
 
 `verify_run.py` 不过就不许提交。S4 = `submission.csv`，S0/S1/S2 三级快照缺一即拦。
 
-## 4. 待填
+## 4. 实跑代码的指纹（防止再出现"仓库≠实跑"）
+
+| 项 | 值 |
+| --- | --- |
+| notebook | `kernel_r1/casmi26-0524-strat-nobg-r1.ipynb`，17:05 生成，17:06 推送 |
+| cell 43 源码 sha1 | `46907bc488ec591c` |
+| 仓库副本 | `work/step2/patched/…`，同哈希（第 16 轮同步） |
+| 补丁形态 | `BEFORE_EXT` 必需 + `POST_EXT_CANDIDATES` 取第一个存在的；`WEAK_SNAPSHOTS` 已不存在 |
+| 守卫测试 | 覆盖后重跑 **14/14** |
+
+推送前后各比对一次这个哈希。名字相同、目录不同的两份 notebook 已经坑过一次（第 16 轮）。
+
+## 5. 待填
 
 - [ ] v2 终态（COMPLETE / ERROR）
 - [ ] 产物清单与 `weak_group_audit.csv` 的弱组规模
