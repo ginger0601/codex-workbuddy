@@ -20,12 +20,16 @@ import os
 import sys
 
 LADDER = [
-    ("S0", "submission_pre_overlay.csv", None),
-    ("S1", "submission_pre_an2.csv", "overlay"),
-    ("S2", "submission_pre_icegl2.csv", "an2"),
-    ("S3", "submission_pre_strat.csv", "icegl"),
+    ("S0", "submission_pre_overlay.csv", "overlay"),
+    ("S1", "submission_pre_apex_extlib.csv", "tail-in"),
+    ("S2", "submission_before_vt.csv", "vt"),
+    ("S3", "submission_before_agree.csv", "agree"),
     ("S4", "submission.csv", "strat"),
 ]
+# 2026-12-06 实测：这份 notebook 只写上面这些。pre_an2 / pre_strat 属于条件分支，
+# pre_uniq 从不出现。必需项缺一个就拦；可选项与额外项只做 INFO，不拦。
+REQUIRED = {"S0", "S1", "S2", "S4"}
+EXTRA = ["submission_pre_an2.csv", "submission_pre_strat.csv", "submission_pre_uniq.csv"]
 AUDIT = "weak_group_audit.csv"
 DIAG = "weak_group_diag.json"
 REASONS = {"low_lib_same_r1_pos", "rejected", "no_evidence", "not_applicable"}
@@ -53,9 +57,16 @@ def check(work):
     def add(name, ok, detail, hard=True):
         res.append(dict(check=name, ok=bool(ok), hard=hard, detail=detail))
 
-    # C1 五个快照在不在
-    missing = [fn for _, fn, _ in LADDER if not os.path.isfile(os.path.join(work, fn))]
-    add("C1 snapshots present", not missing, "missing: %s" % missing if missing else "5/5 present")
+    # C1 必需快照在不在（可选项只报 INFO，不参与判定）
+    present = {s: os.path.isfile(os.path.join(work, fn)) for s, fn, _ in LADDER}
+    missing = [fn for s, fn, _ in LADDER if s in REQUIRED and not present[s]]
+    n_req = sum(1 for s, _, _ in LADDER if s in REQUIRED)
+    add("C1 snapshots present", not missing,
+        "missing: %s" % missing if missing else "%d/%d required present" % (n_req, n_req))
+    soft = [fn for s, fn, _ in LADDER if s not in REQUIRED and not present[s]]
+    extra = [fn for fn in EXTRA if os.path.isfile(os.path.join(work, fn))]
+    add("C1b optional snapshots", True,
+        "absent_optional=%s extra_present=%s" % (soft, extra), hard=False)
 
     loaded, header0, idname, idi = {}, None, None, None
     for stage, fn, _ in LADDER:
@@ -99,13 +110,17 @@ def check(work):
     add("C5 no empty id/top1 cell", all(v == 0 for v in empties.values()),
         json.dumps(empties, ensure_ascii=False))
 
-    # C6 逐层首位变动（观察项，不判失败）
+    # C6 逐层首位变动（观察项，不判失败）。
+    # 首位 = 第二列分号串的第一个候选项，不是整串 —— 整串等于"这行变没变"，
+    # 会把"只改了第 3 顺位"误记成首位变动（2026-12-06 真实目录上就是这样：12 vs 11/3/1）。
     top1_moves = {}
     for i in range(1, len(LADDER)):
         a, b = LADDER[i - 1][0], LADDER[i][0]
         if a in loaded and b in loaded:
-            ma = {r[idi] if idi < len(r) else "": r[1] for r in loaded[a]["rows"]}
-            mb = {r[idi] if idi < len(r) else "": r[1] for r in loaded[b]["rows"]}
+            ma = {r[idi] if idi < len(r) else "": (r[1].split(";")[0] if len(r) > 1 else "")
+                  for r in loaded[a]["rows"]}
+            mb = {r[idi] if idi < len(r) else "": (r[1].split(";")[0] if len(r) > 1 else "")
+                  for r in loaded[b]["rows"]}
             top1_moves["%s->%s(%s)" % (a, b, LADDER[i][2])] = sum(
                 1 for k in ma if ma[k] != mb.get(k))
     add("C6 top1 moves", True, json.dumps(top1_moves, ensure_ascii=False), hard=False)
@@ -189,10 +204,17 @@ def selftest():
         cases.append(("clean dir passes", not bad, [r["check"] for r in bad]))
 
     with tempfile.TemporaryDirectory() as d:
-        build(d, drop="submission_pre_an2.csv")
+        build(d, drop="submission_pre_apex_extlib.csv")
         res, _ = check(d)
         hit = [r for r in res if r["check"].startswith("C1") and not r["ok"]]
-        cases.append(("missing S1 snapshot caught", bool(hit), [r["detail"] for r in hit]))
+        cases.append(("missing required snapshot caught", bool(hit), [r["detail"] for r in hit]))
+
+    with tempfile.TemporaryDirectory() as d:
+        # 可选项缺失不算失败：这正是 2026-12-06 真实目录的样子
+        build(d, drop="submission_before_agree.csv")
+        res, _ = check(d)
+        bad = [r for r in res if r["hard"] and not r["ok"]]
+        cases.append(("optional snapshot absent is not fatal", not bad, [r["check"] for r in bad]))
 
     with tempfile.TemporaryDirectory() as d:
         build(d, break_audit=True)

@@ -262,6 +262,28 @@ v1 跑 44 分钟，在 cell 43 抛 `RuntimeError: [weak] snapshot(s) missing: ['
 顺带钉死：RDKit 是 notebook 自装的 **2026.03.3**（数据集里 cp313 只有一个 wheel，
 此前担心的双候选不存在）；镜像 tag 就是 pandas/numpy/lightgbm/torch 的锁（本 notebook 不装它们）。
 
+## 第 13 轮 · 门禁对齐真实清单（顺手抓到一个自己的 bug）
+
+`verify_run.py` 原来按 `pre_an2 / pre_icegl2 / pre_strat` 判，这份 notebook 出一份都不出，
+跑完会被自设门禁误拦。改成实测清单：必需 `pre_overlay / pre_apex_extlib / before_vt / submission`，
+`before_agree` 为可选，`pre_an2 / pre_strat / pre_uniq` 只作 INFO。
+
+拿 `work/step2/run01` 真跑一遍门禁，结果正是应该的样子：
+
+| 项 | 结果 |
+| --- | --- |
+| C1 必需快照 | 4/4 通过 |
+| C2–C5 行数/列数/id/空值 | 全通过（400 行、2 列、id 集合零差异） |
+| C6 首位变动 | 11 / 11 / 3 / 1 |
+| C7 审计表 | **FAIL —— `weak_group_audit.csv` 不存在** |
+| C8 | **FAIL —— 无 diag** |
+
+也就是说：v1 那份不完整产物被门禁挡住了，"缺文件不许进下一步"这条第一次真正生效。
+
+修的第二个 bug：C6 原来比的是整串 smiles，把"改了第 3 顺位"也算成首位变动，
+在真实目录上给出 12/12/12/12；改成取分号串首个候选后与 pandas 手算一致（11/11/3/1）。
+自测同步扩到 4 项：必需项缺失必拦、可选项缺失不拦（这正是这次真实目录的形态）。
+
 ## 卡点（每轮都要报，不藏）
 
 | 项 | 现状 | 卡住什么 |
