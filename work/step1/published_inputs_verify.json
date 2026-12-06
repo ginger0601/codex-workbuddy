@@ -1,0 +1,43 @@
+{
+  "cell_1based": 33,
+  "payload_count": 5,
+  "payloads_matching_declared_hash": 5,
+  "all_match": true,
+  "payloads": [
+    {
+      "name": "analog_core.py",
+      "declared_sha256": "ea75f345732cf410375297706ce54bf1206b7472360af5e9f42347bf02a52f0c",
+      "bytes": 11166,
+      "actual_sha256": "ea75f345732cf410375297706ce54bf1206b7472360af5e9f42347bf02a52f0c",
+      "match": true
+    },
+    {
+      "name": "analog_fpnet.py",
+      "declared_sha256": "113f310d7c9e85258eaab6ae92515de664792decb7b0d730f8d43bdcf5d4b420",
+      "bytes": 3771,
+      "actual_sha256": "113f310d7c9e85258eaab6ae92515de664792decb7b0d730f8d43bdcf5d4b420",
+      "match": true
+    },
+    {
+      "name": "analog_gen.py",
+      "declared_sha256": "32b323a033f12aec7dff5c04e05927077efa261d617b3ff066e264b6791385d9",
+      "bytes": 12113,
+      "actual_sha256": "32b323a033f12aec7dff5c04e05927077efa261d617b3ff066e264b6791385d9",
+      "match": true
+    },
+    {
+      "name": "frag_rescore.py",
+      "declared_sha256": "eeacdcf0afb173a8b438054d93c30f061df7c9c69d1ae32db3530b2916f2e6a7",
+      "bytes": 12857,
+      "actual_sha256": "eeacdcf0afb173a8b438054d93c30f061df7c9c69d1ae32db3530b2916f2e6a7",
+      "match": true
+    },
+    {
+      "name": "analog_ranker3.txt",
+      "declared_sha256": "83ee5eab12497add3d8c1e31761c5a2c5d704729331f32d5f171bcaf6ce87ee0",
+      "bytes": 1057693,
+      "actual_sha256": "83ee5eab12497add3d8c1e31761c5a2c5d704729331f32d5f171bcaf6ce87ee0",
+      "match": true
+    }
+  ]
+}

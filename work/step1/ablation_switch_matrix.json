@@ -1,0 +1,710 @@
+{
+  "switches_total": 89,
+  "stages": {
+    "formula_consensus_overlay": {
+      "cells": [
+        39
+      ],
+      "markers": [
+        "formula_consensus",
+        "apply_overlay"
+      ]
+    },
+    "AN2_analog_rank2_insert": {
+      "cells": [
+        1,
+        33,
+        34,
+        37,
+        40,
+        44,
+        45
+      ],
+      "markers": [
+        "N34-A",
+        "analog rank-2",
+        "AN2"
+      ]
+    },
+    "ICE_GL_isomer_fusion": {
+      "cells": [
+        1,
+        7,
+        9,
+        40,
+        41,
+        45
+      ],
+      "markers": [
+        "ICEBERG",
+        "GLACIER",
+        "isomer fusion"
+      ]
+    },
+    "STRAT_group_fallback": {
+      "cells": [
+        1,
+        44,
+        45
+      ],
+      "markers": [
+        "_strat",
+        "STRAT_GROUP"
+      ]
+    }
+  },
+  "switches": [
+    {
+      "switch": "V28_PARITY_ROLLBACK",
+      "value": "False",
+      "used_in_cells_1based": []
+    },
+    {
+      "switch": "V29_PARITY_ROLLBACK",
+      "value": "False",
+      "used_in_cells_1based": []
+    },
+    {
+      "switch": "VARIANT",
+      "value": "'CUSTOM'",
+      "used_in_cells_1based": [
+        4,
+        9,
+        11,
+        12,
+        27
+      ]
+    },
+    {
+      "switch": "CUSTOM",
+      "value": "dict(w_top=0.25, w_mid=0.75, rescue=0)",
+      "used_in_cells_1based": [
+        4,
+        5,
+        7,
+        9,
+        27
+      ]
+    },
+    {
+      "switch": "RRF_OFFSET",
+      "value": "3.0",
+      "used_in_cells_1based": [
+        9
+      ]
+    },
+    {
+      "switch": "COMMIT_MODE",
+      "value": "'smoke'",
+      "used_in_cells_1based": [
+        4,
+        11,
+        16,
+        17,
+        18,
+        21
+      ]
+    },
+    {
+      "switch": "OUTSIDERS_PER_MOLECULE",
+      "value": "20",
+      "used_in_cells_1based": [
+        9
+      ]
+    },
+    {
+      "switch": "TIME_GUARD_HOURS",
+      "value": "7.5",
+      "used_in_cells_1based": [
+        9
+      ]
+    },
+    {
+      "switch": "QUIET_LOGS",
+      "value": "True",
+      "used_in_cells_1based": [
+        9
+      ]
+    },
+    {
+      "switch": "ENABLE_TAIL_SLOT",
+      "value": "True",
+      "used_in_cells_1based": []
+    },
+    {
+      "switch": "PHYSICAL_POST_SECONDS",
+      "value": "1500",
+      "used_in_cells_1based": [
+        12
+      ]
+    },
+    {
+      "switch": "SEED_DATASET",
+      "value": "'casmi26-self-trained-scorer-seeds'",
+      "used_in_cells_1based": []
+    },
+    {
+      "switch": "PHYSICAL",
+      "value": "True",
+      "used_in_cells_1based": [
+        12
+      ]
+    },
+    {
+      "switch": "PROVENANCE",
+      "value": "False",
+      "used_in_cells_1based": [
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "switch": "FRAG_ON_V2",
+      "value": "True",
+      "used_in_cells_1based": [
+        15
+      ]
+    },
+    {
+      "switch": "ENABLE_K14_DEDUP",
+      "value": "True",
+      "used_in_cells_1based": [
+        15
+      ]
+    },
+    {
+      "switch": "LIB_HIT_GATE",
+      "value": "0.78",
+      "used_in_cells_1based": [
+        7,
+        15
+      ]
+    },
+    {
+      "switch": "NP_PROMO_MARGIN",
+      "value": "None",
+      "used_in_cells_1based": [
+        15
+      ]
+    },
+    {
+      "switch": "PIN_OLD_LEADER",
+      "value": "True",
+      "used_in_cells_1based": [
+        7,
+        15
+      ]
+    },
+    {
+      "switch": "OUTSIDER_FILL",
+      "value": "True",
+      "used_in_cells_1based": [
+        15
+      ]
+    },
+    {
+      "switch": "MASS_ON",
+      "value": "V8 in ('MASS', 'BOTH')",
+      "used_in_cells_1based": [
+        15
+      ]
+    },
+    {
+      "switch": "RR8",
+      "value": "V8 in ('RR', 'BOTH')",
+      "used_in_cells_1based": []
+    },
+    {
+      "switch": "EXTLIB_TAU",
+      "value": "0.80",
+      "used_in_cells_1based": [
+        19,
+        27,
+        32
+      ]
+    },
+    {
+      "switch": "EXTLIB_TIER2_TAU",
+      "value": "None",
+      "used_in_cells_1based": [
+        19,
+        27
+      ]
+    },
+    {
+      "switch": "EXTLIB_NIST_CLEAN",
+      "value": "True",
+      "used_in_cells_1based": [
+        19
+      ]
+    },
+    {
+      "switch": "EXTLIB_LIB_TAU",
+      "value": "0.90",
+      "used_in_cells_1based": [
+        19
+      ]
+    },
+    {
+      "switch": "EXTLIB_K",
+      "value": "4",
+      "used_in_cells_1based": [
+        19
+      ]
+    },
+    {
+      "switch": "EXTLIB_MAX_PPM",
+      "value": "15.0",
+      "used_in_cells_1based": [
+        19
+      ]
+    },
+    {
+      "switch": "ENABLE_EXTLIB2",
+      "value": "False",
+      "used_in_cells_1based": [
+        19
+      ]
+    },
+    {
+      "switch": "EXTLIB_CROSS_ADDUCT",
+      "value": "False",
+      "used_in_cells_1based": [
+        19
+      ]
+    },
+    {
+      "switch": "ENABLE_DUAL_MODE_MASS_SYNC",
+      "value": "True",
+      "used_in_cells_1based": [
+        18
+      ]
+    },
+    {
+      "switch": "DUAL_MODE_MAX_PPM",
+      "value": "3.0",
+      "used_in_cells_1based": [
+        18,
+        27
+      ]
+    },
+    {
+      "switch": "ENABLE_N1C",
+      "value": "True",
+      "used_in_cells_1based": [
+        16
+      ]
+    },
+    {
+      "switch": "N1C_LAM",
+      "value": "0.35",
+      "used_in_cells_1based": [
+        16,
+        27,
+        31
+      ]
+    },
+    {
+      "switch": "N1C_TAU",
+      "value": "0.60",
+      "used_in_cells_1based": [
+        16
+      ]
+    },
+    {
+      "switch": "N1C_LIB_SHIELD",
+      "value": "0.90",
+      "used_in_cells_1based": [
+        16
+      ]
+    },
+    {
+      "switch": "ENABLE_N1C_DL1",
+      "value": "True",
+      "used_in_cells_1based": [
+        17
+      ]
+    },
+    {
+      "switch": "N1C_DL1_LAM",
+      "value": "0.35",
+      "used_in_cells_1based": [
+        17,
+        27
+      ]
+    },
+    {
+      "switch": "N1C_DL1_LIB_K",
+      "value": "5",
+      "used_in_cells_1based": [
+        17
+      ]
+    },
+    {
+      "switch": "N1C_DL1_BUDGET_S",
+      "value": "1800.0",
+      "used_in_cells_1based": [
+        17
+      ]
+    },
+    {
+      "switch": "N1C_DL1_SESSION_S",
+      "value": "8.2 * 3600",
+      "used_in_cells_1based": [
+        17
+      ]
+    },
+    {
+      "switch": "RUN_FR325_AFTER_P5",
+      "value": "False",
+      "used_in_cells_1based": [
+        20,
+        21,
+        27
+      ]
+    },
+    {
+      "switch": "ENABLE_P5_TAIL",
+      "value": "True",
+      "used_in_cells_1based": [
+        20
+      ]
+    },
+    {
+      "switch": "P5_TAIL_BUDGET_S",
+      "value": "5400.0",
+      "used_in_cells_1based": [
+        20
+      ]
+    },
+    {
+      "switch": "P5_TAIL_SESSION_S",
+      "value": "8.6 * 3600",
+      "used_in_cells_1based": [
+        20
+      ]
+    },
+    {
+      "switch": "ENABLE_FR325",
+      "value": "True",
+      "used_in_cells_1based": [
+        21
+      ]
+    },
+    {
+      "switch": "FR325_W",
+      "value": "3.0",
+      "used_in_cells_1based": [
+        21,
+        27
+      ]
+    },
+    {
+      "switch": "FR325_BUDGET_S",
+      "value": "2400.0",
+      "used_in_cells_1based": [
+        21
+      ]
+    },
+    {
+      "switch": "FR325_SESSION_S",
+      "value": "8.4 * 3600",
+      "used_in_cells_1based": [
+        21
+      ]
+    },
+    {
+      "switch": "ENABLE_APRIOR",
+      "value": "False",
+      "used_in_cells_1based": [
+        22
+      ]
+    },
+    {
+      "switch": "APRIOR_LAM",
+      "value": "0.5",
+      "used_in_cells_1based": [
+        22,
+        27
+      ]
+    },
+    {
+      "switch": "APRIOR_GAMMA",
+      "value": "1.5",
+      "used_in_cells_1based": [
+        22
+      ]
+    },
+    {
+      "switch": "APRIOR_KEEP1",
+      "value": "True",
+      "used_in_cells_1based": [
+        22
+      ]
+    },
+    {
+      "switch": "APRIOR_PROTECT",
+      "value": "True",
+      "used_in_cells_1based": [
+        22
+      ]
+    },
+    {
+      "switch": "APRIOR_PROTECT_LIB",
+      "value": "0.90",
+      "used_in_cells_1based": [
+        22
+      ]
+    },
+    {
+      "switch": "APRIOR_N_TRAIN",
+      "value": "60000",
+      "used_in_cells_1based": [
+        22
+      ]
+    },
+    {
+      "switch": "APRIOR_TREES",
+      "value": "300",
+      "used_in_cells_1based": [
+        22
+      ]
+    },
+    {
+      "switch": "APRIOR_BUDGET_S",
+      "value": "1500.0",
+      "used_in_cells_1based": [
+        22
+      ]
+    },
+    {
+      "switch": "APRIOR_SESSION_S",
+      "value": "8.65 * 3600",
+      "used_in_cells_1based": [
+        22
+      ]
+    },
+    {
+      "switch": "ENABLE_UNIQ",
+      "value": "False",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_TAU_OWN",
+      "value": "0.60",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_DELTA",
+      "value": "0.05",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_SINK",
+      "value": "True",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_TAU_SINK",
+      "value": "0.85",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_DELTA_SINK",
+      "value": "0.10",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_MIN_MATCH",
+      "value": "4",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_MAX_REFS",
+      "value": "48",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_ROUNDS",
+      "value": "3",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_FP",
+      "value": "True",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_DELTA_FP",
+      "value": "0.0",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_FP_TOP",
+      "value": "3",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_BUDGET_S",
+      "value": "1800.0",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_FP_BUDGET_S",
+      "value": "1200.0",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "UNIQ_SESSION_S",
+      "value": "8.75 * 3600",
+      "used_in_cells_1based": [
+        23
+      ]
+    },
+    {
+      "switch": "ENABLE_NPX",
+      "value": "False",
+      "used_in_cells_1based": [
+        24
+      ]
+    },
+    {
+      "switch": "NPX_RANK1",
+      "value": "True",
+      "used_in_cells_1based": [
+        24
+      ]
+    },
+    {
+      "switch": "NPX_LAM",
+      "value": "0.35",
+      "used_in_cells_1based": [
+        24,
+        27
+      ]
+    },
+    {
+      "switch": "NPX_GAMMA",
+      "value": "1.5",
+      "used_in_cells_1based": [
+        24
+      ]
+    },
+    {
+      "switch": "NPX_CLIP",
+      "value": "4.0",
+      "used_in_cells_1based": [
+        24
+      ]
+    },
+    {
+      "switch": "NPX_LEAD_MAX",
+      "value": "0.02",
+      "used_in_cells_1based": [
+        24
+      ]
+    },
+    {
+      "switch": "NPX_ALT_MIN",
+      "value": "0.60",
+      "used_in_cells_1based": [
+        24
+      ]
+    },
+    {
+      "switch": "NPX_ALT_DEPTH",
+      "value": "5",
+      "used_in_cells_1based": [
+        24
+      ]
+    },
+    {
+      "switch": "NPX_N_TRAIN",
+      "value": "25000",
+      "used_in_cells_1based": [
+        24
+      ]
+    },
+    {
+      "switch": "NPX_BUDGET_S",
+      "value": "1200.0",
+      "used_in_cells_1based": [
+        24
+      ]
+    },
+    {
+      "switch": "NPX_SESSION_S",
+      "value": "8.72 * 3600",
+      "used_in_cells_1based": [
+        24
+      ]
+    },
+    {
+      "switch": "ENABLE_E180X",
+      "value": "False",
+      "used_in_cells_1based": [
+        26
+      ]
+    },
+    {
+      "switch": "E180X_TIER_B",
+      "value": "True",
+      "used_in_cells_1based": [
+        26
+      ]
+    },
+    {
+      "switch": "E180X_BUDGET_S",
+      "value": "900.0",
+      "used_in_cells_1based": [
+        26
+      ]
+    },
+    {
+      "switch": "E180X_SESSION_S",
+      "value": "8.80 * 3600",
+      "used_in_cells_1based": [
+        26
+      ]
+    }
+  ],
+  "switches_touching_reranker_cells": [
+    "VARIANT",
+    "CUSTOM",
+    "RRF_OFFSET",
+    "OUTSIDERS_PER_MOLECULE",
+    "TIME_GUARD_HOURS",
+    "QUIET_LOGS",
+    "LIB_HIT_GATE",
+    "PIN_OLD_LEADER"
+  ]
+}
