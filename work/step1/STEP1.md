@@ -37,7 +37,7 @@
 | `EXTLIB_NIST_CLEAN` | `True` | 有外库来源时剔除 NIST 派生行 |
 | `ENABLE_EXTLIB2` / `EXTLIB_CROSS_ADDUCT` | `False` / `False` | 外库 Source C 未开，严格 v14 precursor_mz |
 | `ENABLE_N1C` / `ENABLE_N1C_DL1` | `True` / `True` | N-1c 与外库 D-L1 均启用 |
-| `ENABLE_APRIOR` / `ENABLE_UNIQ` / `ENABLE_NPX` / `ENABLE_E180X` | 全 `False` | 四个可选重排器本版均关 |
+| `ENABLE_APRIOR` / `ENABLE_UNIQ` / `ENABLE_NPX` / `ENABLE_E180X` | ~~全 `False`~~ **实为全 `True`** | ~~四个可选重排器本版均关~~ **见下方勘误：四个重排器本版全开** |
 | `TIME_GUARD_HOURS` | `7.5` | 总时间守卫 |
 
 各模块 session 上限：`N1C_DL1 8.2h`、`FR325 8.2h`、`P5_TAIL 8.0h`、`APRIOR 8.65h`、`NPX 8.72h`、`UNIQ 8.75h`、`E180X 8.80h`，对应 Kaggle 9h 硬上限的分段退让。
@@ -125,3 +125,16 @@
 ---
 
 *记录人：WorkBuddy（小姜）｜2026-12-06 13:12 (+08)｜证据等级：代码静态层*
+
+---
+
+## 勘误（2026-12-06 23:30 +08，原文保留删除线，不抹掉）
+
+**第 2 节配置表曾写"四个可选重排器 APRIOR / UNIQ / NPX / E180X 本版均关"，这是读错了。**
+
+- 那四行 `ENABLE_* = False` 位于 `if V28_PARITY_ROLLBACK:` 与 `if V29_PARITY_ROLLBACK:` 两个条件块**内部**，只在回滚开关打开时生效；
+- 两个回滚开关的实际取值都是 `False`（`V28_PARITY_ROLLBACK = False`、`V29_PARITY_ROLLBACK = False`），因此四个重排器**全部处于开启状态**。
+
+**影响**：不影响第 1 步任何身份结论（哈希、单元数、代码完整性 26/26、分组回退），只影响"本版哪些尾部开关是开的"这一描述。真实的第 1 步配置应是：N1C / N1C-DL1 / Dual-Mode Mass Sync / P5 Tail / FR3-25 / APRIOR / UNIQ / NPX / E180X **全开**，`EXTLIB_TIER2_TAU=0.72`（非 None），`V8='MASS'`。
+
+**发现路径**：第 25 轮做 0.526 参考代码 diff 时，把两版配置格逐常量比对，89 项零差异，与"基线全关"的旧描述直接冲突；回到基线原文核对，确认旧描述错在没看条件块缩进。
