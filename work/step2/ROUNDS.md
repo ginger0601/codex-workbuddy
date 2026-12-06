@@ -455,3 +455,13 @@ kaggle competitions submit -c enveda-CASMI26-molecule-id-mass-spectra -k jiangyu
 ```
 
 第一条命令的产物必须包含 S0–S4 五个快照与 `weak_group_audit.csv`，缺任何一个都不许进第二条。
+
+---
+
+## 勘误（2026-12-06 19:52 +08，原文保留不动）
+
+- 第 21 轮表中「`logs/submissions_export.csv`（CLI 原始输出，42 条）」条数正确；同表与本文 `:167` 处「45 条（含 4 条无分数）」应更正为 **42 条（5 条 `COMPLETE` 无分 + 当次 2 条 `PENDING`）**。
+- 第 21 轮「`grep -c "0.524"` = 0」只对 09:58Z 那一刻成立。`59421321` 已于其后完成计分，`publicScore = 0.524`，基线归属已闭环。
+- 解析提示：导出件中有 2 行描述含逗号，`awk -F,` 会把状态列读错位，请用 CSV 解析器。
+
+详见 `work/step3/ROUNDS.md` 第 22 轮。
