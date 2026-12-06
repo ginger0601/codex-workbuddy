@@ -7,7 +7,7 @@
 ## 1. 本轮三句话
 
 1. **v2（`59435173`）仍是 `PENDING`**：09:58:01Z 提交，到 12:03Z（20:03 CST）已等 **2 小时 05 分**。分档一档不落。
-2. **R-04-2 定案了，而且不是"时钟错乱"**：`lastRunTime` 记的是该 kernel 的**最后一次 session**，Code 竞赛提交后会额外跑一次 **hidden-test 评分重跑（scoring rerun）**。`59396904` 的 22:03–22:48 那一次就是这个重跑，不是提交时那次。证据链见第 3 节，含三个可独立复算的硬事实。
+2. **R-04-2 定案了，也不是"时钟错乱"**：`lastRunTime` 记的是该 kernel 的**最近一次 session**，一个版本可以有多次 session，后一次覆盖前一次的产物。`59396904` 的 22:03–22:48 那次是**另一次 smoke commit 跑**（`hidden_rerun:false`、`active_molecules:12`），不是提交那次。证据链见第 3 节，含四条可复算的硬事实。
 3. **E1 已经跑起来了**（`FR325_W 3.0 → 2.5`），kernel `casmi26-fuse75-e1-fr325w-2-5`，12:02:15Z 开跑，预计 ~12:47Z 完成。**只跑 kernel，未消耗提交额度。**
 
 ## 2. v2 回执：时延的真实来源（本轮改写）
@@ -47,27 +47,54 @@
 `kaggle kernels output …/db31fa/1` 拉下的 34 MB 产物，全部文件 mtime = `2026-12-05 22:48`（zip 保留原始写盘时间，不是下载时间）；目录里有 `baseline_submission.csv`、`analog_*.npz`、`*_audit.json`，**唯独没有 `submission.csv`**。
 而 notebook 自己写着：`COMMIT_MODE='smoke'` —— commit 跑只排 12 个可见分子；"**the scoring rerun on the hidden test always runs in full**"，且"the hidden scoring rerun is not shown to anyone"。评分重跑的 `submission.csv` 被平台收走，不进可下载产物。
 
-### 3.2 由此得到的解释（唯一自洽的一条）
+### 3.2 修正：22:03 那次**不是**评分重跑，是 smoke commit 跑
+
+我在 20:10 那一版把 22:03 判成"hidden-test 评分重跑"，**这条被产物本身推翻了**，撤回。
+
+`candidate_audit.json`（22:48 写，这次 session 自己的自述）逐字：
+
+```json
+"hidden_rerun": false, "active_molecules": 12, "output_rows": 400,
+"submission_sha256": "af9aec508539438eabd1922e05290a670e7dfa38dcfe09c27b732bbf290a037c",
+"baseline_sha256":   "af9aec508539438eabd1922e05290a670e7dfa38dcfe09c27b732bbf290a037c",
+"runtime_seconds": 1087.5
+```
+
+三条都指向 commit·smoke：
+- `hidden_rerun: false` —— 若真是评分重跑，这个字段会是 true；
+- `active_molecules: 12` 而 `output_rows: 400` —— 这正是 notebook 里 `COMMIT_MODE='smoke'` 的行为（12 个可见分子真排，其余占位）；
+- 只有 18 分钟（1087.5 s）的管线时长，不是全量 44 分钟。
+
+**顺手捞到一个更重要的事实**：`submission_sha256 == baseline_sha256`。也就是说，在这 12 个可见分子上，fuse75 整条尾部（overlay→P5→FR325→APRIOR→NPX→UNIQ→E180X→support→VT→agree→ICE/GL→FCLC）**一个都没动**，最终提交与 0.465 基线逐字节相同。所以 0.523 只能来自隐藏 400 里的其它分子。
+
+### 3.3 那么结论是什么
 
 ```
-15:15:53Z  提交 59396904  ← 取的是 v1 的 commit 跑产物（submission.csv）
-    ↓       平台排队，等 GPU
-22:03:30Z  评分重跑开始（同一 version，新 session，所以 lastRunTime 变、版本号不变）
-22:48      重跑写盘：analog_*.npz / *_audit.json（hidden-test submission.csv 被平台收走）
-   ↓
-之后       publicScore = 0.523 落到 59396904 上
+≤15:15:53Z  v1 的某次 session 跑完（全量 400），产物被提交 → 59396904，0.523
+15:15:53Z   提交
+    ⋮      期间还有别的 session（平台评分 + 至少一次重跑），但 v1 始终只有 1 个版本
+22:03:30Z  又一次 session（smoke commit，18 分钟管线），22:48 写盘
+   ↓       这一跑把 v1 的"可下载产物"和 lastRunTime 覆盖成了自己
+现在       kernels list 显示 lastRunTime = 22:03:30；下载到的产物是这次 smoke 跑的
 ```
 
-三条事实互相咬合：
-- 只有一个版本 → 不可能"提交的是 v1、夜里又推了 v2"；
-- 是原 kernel（id_no）→ 不可能"删库重建同名"；
-- 产物里没有 `submission.csv` 且有完整 hidden-test 诊断 → 那次跑的**不是** commit 跑，是评分重跑。
+四条事实互相咬合：
+1. 只有一个版本（`/2` → 404）→ 不存在"v1 提交、夜里又推 v2"；
+2. 是原 kernel（id_no 149817914，只比兄弟晚 626）→ 不存在"删库重建同名"；
+3. 22:03 那次是 smoke commit（`hidden_rerun:false` + `active:12`）→ **不可能**是给 15:15 那次提交打分的评分重跑；
+4. Kaggle 只允许提交已跑完的版本，而 59396904 的描述明确写 `Version 1` → 15:15 之前必有 v1 的一次完成 session。
 
-所以 **"15:15 提交 vs 22:03 运行"不是矛盾，是把两种 session 当成了一种**。R-04-2 结案：提交时刻 15:15:53 有效，22:03 是评分重跑，0.523 的归属不变。
+**所以 R-04-2 的"6.8 小时不一致"不是数据错，是字段语义错**：`lastRunTime` 是"该 kernel 最近一次 session"，不是"被提交那次 session"。一个 version 可以有多次 session，后一次会覆盖前一次的产物。0.523 ↔ `Version 1` 的归属不受影响。
 
-### 3.3 为什么之前没查出来
+### 3.4 两处必须记住的连带影响
 
-上一轮（第 21 轮）我只用了 `kernels list` 的 `lastRunTime` 一个字段，它只保留"最后一次 session"，天然会把 commit 跑那次的痕迹抹掉。当时写成"最可能的解释是又跑了一次没提交"——方向对了，但机制说错了（不是人手重跑，是平台评分重跑）。本轮靠"版本数 + id_no + 产物时间戳/清单"三件事才把它钉住。
+1. **22:03 那批产物不能当"0.523 的产物"用。** 它是另一次 smoke 跑的，`submission.csv` 与 0.465 基线同哈希。之前若有人拿它当基线逐分子 ΔRR 参照，会得出"整条尾部零改动"的错误结论。
+2. **本支的消融不能用本地产物判读。** 12 个可见分子上尾部整体无动作 → 任何单开关（E1/E4…）在 smoke 产物里同样看不到差异。`EXPERIMENTS-fuse75.md` §1 那句"本支只能靠公榜反馈"由此得到实证，不再只是推测。**这意味着每个实验都要花 1 条提交额度，没有免费预筛。**
+
+### 3.5 为什么之前两次都没查对
+
+- 第 21 轮：只用 `lastRunTime` 一个字段，写成"又跑了一次没提交"——方向对，但把 session 当成了版本。
+- 20:10 那版：看到"没有 submission.csv"就推成"评分重跑把文件收走了"——`hidden_rerun:false` 直接否掉。教训：**判断跑的性质要看产物里的自述字段，不要看哪些文件"不在"**。
 
 ### 3.4 顺带留下一个可证伪的预测（给二审用）
 
@@ -93,10 +120,10 @@
 
 **踩到一个坑，记下来免得下次再犯**：`kaggle kernels push` 会按 `title` 重新 slug 化生成实际 id，我填的 id（`…fr325w25`）和标题 slug（`…fr325w-2-5`）不一致，结果 kernel 建在 `…fr325w-2-5` 下、按原 id 查 status 直接 403。已把 `kernel-metadata.json` 的 `id` 改成真实 slug，否则下一次 push 会再建一个新库。
 
-**E1 结束后怎么处置**（预注册，不临场改）：
-1. 拉产物 → 比对 `submission_pre_fr325.csv` 与 `submission.csv` 的差异分子数。若差异为 0，说明 `FR325_W` 这一维对最终提交无影响，E1/E2 直接判定为"平台区"，省下 E2 的额度；
-2. 差异 > 0 → 用 1 条额度提交，等公榜；
-3. 提交前必须先看 v2 有没有出分：v2 ≥ 0.535 则停手转交付，不再花额度。
+**E1 结束后怎么处置**（预注册，不临场改；依据第 3.4 节第 2 条——本支本地产物无法判读）：
+1. 拉产物 → 先看 `candidate_audit.json`：若与基线一样是 `submission_sha256 == baseline_sha256`，说明这 12 个可见分子上 FR325_W 也没动，**本地产物给不出信息**，不做"平台区"的假结论；
+2. 只要 kernel `COMPLETE` 且提交格式合规（400 行、每行 ≤25 个不重复候选），就用 **1 条额度**提交，靠公榜判读；
+3. 提交前必须先看 v2：v2 ≥ 0.535 则停手转交付，不再花额度。
 
 ## 5. step19 分档：现在的位置
 
