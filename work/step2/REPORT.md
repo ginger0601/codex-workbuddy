@@ -1,0 +1,98 @@
+# 第 2 步报告（STEP 2 · 纠正首位）
+
+更新：2026-12-06 14:2x (+08)｜执行：WorkBuddy（小姜）｜状态：**进行中，未完成**
+
+回写通道按 Muse 通知 03 统一：本文件是第 2 步唯一报告，逐轮日志在 `work/step2/ROUNDS.md`，
+审核意见只读 `reviews/`。issue #1 已封存，不再写入（403 一直被挡）。
+
+## 1. Kaggle 鉴权验证结果（review-03 第 2.1 条）
+
+| 项 | 结果 |
+| --- | --- |
+| CLI 版本 | `Kaggle CLI 2.2.5`（新版 API Token 要求 ≥ 1.8.0，满足） |
+| 凭据形式 | 新版 API Token，落盘 `~/.kaggle/access_token`（37 字符，单行无空白）；**未使用** legacy `kaggle.json` |
+| 验证命令 | `kaggle competitions list` |
+| 验证结果 | 正常返回竞赛列表（含 `enveda-CASMI26-molecule-id-mass-spectra`），鉴权通过 |
+| 凭据内容 | **未写入任何日志、报告或 commit**，仅记录字节数与哈希前 8 位 |
+
+红线落实：`.gitignore` 新增 `kaggle.json` / `.kaggle/` / `access_token` / `access_token_cache.json` / `KAGGLE_API_TOKEN`，
+单独一笔 `dff51fe`。提交前用 `git ls-files` 扫过，仓库内无凭据文件。
+
+竞赛侧事实：Featured，6948 队，本人已参赛，排名 560，截止 2026-12-14 23:59。
+
+## 2. 补核 Version 1 ↔ 0.524 归属（review-03 第 2.3 条第一项）
+
+结论先给：**0.524 这条记录不存在**。把全部 45 条提交导出（`kaggle competitions submissions -v`）后核对：
+
+- `grep -c "0.524"` = **0**
+- 公开榜最高分 = **0.523**
+
+因此「Version 1 ↔ 0.524」这个待核项在数据侧无对应物，不需要再找归属，需要的是**更正口径**：
+本项目的现有最好成绩是 0.523，不是 0.524。0.535 的目标差值为 **+0.012**，不是 +0.011。
+
+关键两条登记入证据链：
+
+| 提交 ID | 时间 | 描述（原文） | 状态 | 公开分 | 对应 kernel |
+| --- | --- | --- | --- | --- | --- |
+| `59396904` | 2026-12-05 15:15:53 | `Notebook CASMI26 0.521 fuse75 as355 db31fa \| Version 1` | COMPLETE | **0.523** | `jiangyunsheng0601/casmi26-0-521-fuse75-as355-db31fa` v1 |
+| `59421321` | 2026-12-06 03:56:20 | `Notebook casmi26 0524 strat nobg \| Version 1` | **PENDING** | — | `jiangyunsheng0601/casmi26-0524-strat-nobg` v1 |
+
+注一处不一致，照实记：`59396904` 的描述声明 Version 1、提交时间 15:15，但该 kernel 的 `lastRunTime` 是 22:03，
+当晚又跑过一次。描述里的版本号与运行时间对不上，按描述记为 v1，此项留作待澄清，不作为结论依据。
+
+历史分档也一并留档，避免下次再有人把 0.521 / 0.524 混读：0.523（最高）> 0.522 > 0.521 > 0.520 > 0.519 > 0.517 …
+
+## 3. 数据源版本（review-03 第 2.3 条第二项）
+
+「18 个数据源版本不明」这一项已部分解除：从既有 kernel 的元数据拿到确切挂载清单，
+不再是黑箱。归档在 `work/step2/kernel/`。
+
+| 类 | 数量 | 内容 |
+| --- | --- | --- |
+| `dataset_sources` | 16 | 谱库、外库 GNPS、FPNet、fr3to25、NP 知识表、PubChem 先验、v4g 资产、scorer、vt0/vtlp/vtpid、**glacier**、**iceberg**、rdkit wheel |
+| `kernel_sources` | 1 | `popwenman/casmi26-scorer-train-v80` |
+| `competition_sources` | 1 | `enveda-CASMI26-molecule-id-mass-spectra` |
+| 运行形态 | — | `enable_gpu: true`，`machine_shape: NvidiaTeslaT4`，私有 BYOD 镜像，无互联网 |
+
+**仍未钉死的是版本号**：`dataset_sources` 只写 slug，跑的是 latest。这项降级为「清单已知、版本号浮动」，
+补偿手段是把清单快照连同 commit 一起冻结。要真正钉死得写 `slug/versions/N`，需要逐个查各数据集的当前版本。
+
+notebook 的输入解析方式是递归扫 `/kaggle/input` 找 `test.parquet`、`glacier/gl_runner.py`、`iceberg/fuse.py`，
+少挂一个就静默降级而不是报错 —— 这是复现风险的真正来源，比版本号更值得盯。
+
+## 4. 运行侧（review-03 第 2.3 条第三项的前置）
+
+| kernel | 状态 | 说明 |
+| --- | --- | --- |
+| `casmi26-queue-probe` | COMPLETE（CPU，秒级） | 探针：Python 3.13.18、torch 2.11.0+cpu；证明调度通道正常 |
+| `casmi26-0524-strat-nobg` v1 | **QUEUED**（自 03:55 起约 10 小时未起跑） | 原始基线，未含 R1 补丁；其提交 `59421321` 因此长期 PENDING |
+| `casmi26-0524-strat-nobg-r1` v1 | **RUNNING** | R1 补丁版，同配置同挂载，推上去即刻起跑 |
+
+判定：原基线条目属于卡死队列项，不再等它；补丁版一次运行同时产出 S0–S4 五个快照与 R1 修正后的 `submission.csv`。
+代价是失去「同代码 R1 开 / 关」的严格 A/B，补偿是原条目留着不撤，若自行起跑即得对照分。
+
+补丁落地信息：
+
+| 项 | 值 |
+| --- | --- |
+| 源（Kaggle 拉回） | sha256 `e07ced34…`（45 单元与本地基线逐字一致，仅 BytesIO 序列化不同） |
+| 补丁后 | sha256 `9dfb2f11b7d190d1…` |
+| 变动范围 | 仅第 43 格 |
+| 标记核验 | `STRICT_WEAK` / `RuntimeError` / `unknown += 1` / `weak_group_audit` 四处齐全 |
+| 哈希守卫 | 先拒绝（`FATAL: baseline hash mismatch`），按 `--expect-sha256` 显式声明放行，未关校验 |
+
+## 5. 下一步（等运行出结果，顺序不能换）
+
+```bash
+kaggle kernels output jiangyunsheng0601/casmi26-0524-strat-nobg-r1 -p run_20261206
+python work/step2/stage_ablation.py --work run_20261206 --out run_20261206/ablation
+python work/step2/gates.py --work run_20261206 --labels dev_labels.csv --sweep
+kaggle competitions submit -c enveda-CASMI26-molecule-id-mass-spectra \
+  -k jiangyunsheng0601/casmi26-0524-strat-nobg-r1 -v 1 -m "r1 strict weak-group fix" --wait
+```
+
+第一条产物必须含 S0–S4 五个快照与 `weak_group_audit.csv`，缺任何一个都不许进第二条。
+
+## 6. 仍未完成
+
+0.535 需要一条 Kaggle 正式计分记录，目前不存在。本轮所有分数栏一律留空，不拿合成梯子的 0.508 冒充。
