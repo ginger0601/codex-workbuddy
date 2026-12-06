@@ -111,23 +111,61 @@ if absent and STRICT_WEAK and not rerun:
 补丁重新生成，哈希 `80965df5…2548e38` → `1156c08b…1d060c`；静态核验第 43 格可编译（3,764 字符），
 `STRICT_WEAK` / `RuntimeError` / `unknown` 三处标记都在。
 
+## 第 7 轮 · 凭据接通 + R1 真实运行已起跑
+
+三项卡点里第一项解除：Kaggle 凭据到位，CLI `2.2.5` 认证通过（`competitions list` 正常返回）。
+
+**认证方式**：新版 API Token，落盘在 `~/.kaggle/access_token`（37 字符，无换行）。CLI ≥ 1.8.0 才认这条路径，本机 2.2.5 满足；legacy `kaggle.json` 未使用。
+
+**竞赛确认**：`enveda-CASMI26-molecule-id-mass-spectra`，Featured，6948 队，本人排名 560，截止 2026-12-14。已有历史最好 0.523（`59396904`，2026-12-05）。
+
+**发现 1 · 基线 kernel 早就推过，但卡在队列**
+
+`jiangyunsheng0601/casmi26-0524-strat-nobg`，2026-12-06 03:55:55 推送，对应提交 `59421321` 至今 `PENDING`。查状态为 `QUEUED`，挂了约 10 小时未起跑。拉回其 notebook 与本地基线逐单元比对：45/45 单元完全一致，确认就是原始基线（未含 R1 补丁）。
+
+**发现 2 · 输入清单不再是黑箱**
+
+从该 kernel 的 `kernel-metadata.json` 拿到确切挂载：16 个 `dataset_sources` + 1 个 `kernel_sources`（`popwenman/casmi26-scorer-train-v80`）+ 竞赛数据，`enable_gpu: true`，`machine_shape: NvidiaTeslaT4`，私有 BYOD 镜像。此前“18 个数据源版本不明”一项降级为“清单已知、版本号待钉”。
+
+notebook 的输入解析方式：递归扫 `/kaggle/input` 找 `test.parquet`、`glacier` 的 `gl_runner.py`、`iceberg` 的 `fuse.py`，所以挂载集合必须与原版一致，少一个就静默降级。
+
+**发现 3 · 队列不是全局堵死**
+
+推了一个 CPU 探针 kernel（`casmi26-queue-probe`），秒级 `COMPLETE`：Python 3.13.18、torch 2.11.0+cpu、`/kaggle/input` 空。说明调度通道正常，阻塞只在 GPU 队列那一条。
+
+**发现 4 · 同配置 GPU kernel 立刻起跑**
+
+把 R1 补丁打到拉回的 notebook 上（哈希守卫先拒了一次：Kaggle 重新序列化后字节变为 `e07ced34…`，45 单元逐字仍一致，故用 `--expect-sha256` 显式声明放行，未关校验）：
+
+| 项 | 值 |
+| --- | --- |
+| 补丁后哈希 | `9dfb2f11b7d190d1…` |
+| 单元数 | 45（仅第 43 格变动） |
+| 标记核验 | `STRICT_WEAK` / `RuntimeError` / `unknown += 1` / `weak_group_audit` 四处齐全 |
+| 新 kernel | `jiangyunsheng0601/casmi26-0524-strat-nobg-r1` v1 |
+| 状态 | **RUNNING**（2026-12-06 14:0x 起） |
+
+同配置、同数据源、同 GPU 形态，推上去立刻 RUNNING，而原基线仍在 QUEUED —— 判定原条目为卡死队列项，不再等它。
+
+**本轮方法学取舍**：补丁版一次运行同时产出 S0–S4 五个快照与 R1 修正后的 `submission.csv`，无需两个 9 小时跑。代价是失去了“同代码 R1 开/关”的严格 A/B；补偿手段是原基线条目留着不撤，若它自行起跑即得对照分。
+
 ## 卡点（每轮都要报，不藏）
-
-
 
 | 项 | 现状 | 卡住什么 |
 | --- | --- | --- |
-| Kaggle 凭据 | `~/.kaggle` 空，CLI `Authentication required`，无 `KAGGLE_API_TOKEN` | 跑不了 kernel → 拿不到阶段快照 → 消融台零数据；不能提交 → 0.535 无从验证 |
-| 18 个数据源版本 | 无 lock，静态只见 5 个显式目录 | 复现差异无法与代码改动分离 |
-| 本地环境 | 无 pandas/pyarrow/RDKit/竞赛数据；RTX 5060 Laptop 8 GB | 本地重跑按项目口径不算证据 |
-| 提交额度 | 未授权 | 第 4 步实榜计分 |
+| Kaggle 凭据 | ~~空~~ → **已解**，`~/.kaggle/access_token` 可用 | — |
+| 数据源版本号 | 清单已知（16+1），但 `dataset_sources` 未钉版本号，跑的是 latest | 复现差异无法与代码改动完全分离；本轮以 commit 记录清单快照作为替代 |
+| GPU 队列 | 可用但拥堵；基线条目卡死 10 小时 | 每轮 9 小时起，迭代次数受配额与排队限制 |
+| 提交额度 | 未使用；今日已有一条 PENDING（基线） | 第 4 步实榜计分需分配好次数 |
+| 本地环境 | 无竞赛数据；RTX 5060 Laptop 8 GB | 本地重跑按项目口径不算证据 |
 
-凭据到位后第一条命令（顺序不能换）：
+运行完成后第一条命令（顺序不能换）：
 
 ```bash
-kaggle kernels push -p .          # 先跑通基线 + R1 补丁，确认阶段快照齐全
-python work/step2/stage_ablation.py --work /kaggle/working --out run_<date>
-kaggle competitions submit -c enveda-CASMI26-molecule-id-mass-spectra -f submission.csv -m "r1+base"
+kaggle kernels output jiangyunsheng0601/casmi26-0524-strat-nobg-r1 -p run_20261206
+python work/step2/stage_ablation.py --work run_20261206 --out run_20261206/ablation
+python work/step2/gates.py --work run_20261206 --labels dev_labels.csv --sweep
+kaggle competitions submit -c enveda-CASMI26-molecule-id-mass-spectra -k jiangyunsheng0601/casmi26-0524-strat-nobg-r1 -v 1 -m "r1 strict weak-group fix" --wait
 ```
 
 第一条命令的产物必须包含 S0–S4 五个快照与 `weak_group_audit.csv`，缺任何一个都不许进第二条。
