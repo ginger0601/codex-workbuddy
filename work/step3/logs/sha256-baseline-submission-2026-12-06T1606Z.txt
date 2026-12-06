@@ -1,0 +1,15 @@
+# sha256sum of baseline_submission.csv — captured 2026-12-06T16:05:19Z (UTC) / 2026-12-07 00:06 +08 by round26
+# purpose: close review-12 R-12-1 (make the af9aec50… hash recomputable from repo content)
+
+af9aec508539438eabd1922e05290a670e7dfa38dcfe09c27b732bbf290a037c *r1out_b/baseline_submission.csv
+af9aec508539438eabd1922e05290a670e7dfa38dcfe09c27b732bbf290a037c *r1out_c/baseline_submission.csv
+af9aec508539438eabd1922e05290a670e7dfa38dcfe09c27b732bbf290a037c *run_v2/baseline_submission.csv
+af9aec508539438eabd1922e05290a670e7dfa38dcfe09c27b732bbf290a037c *run_v2c/baseline_submission.csv
+af9aec508539438eabd1922e05290a670e7dfa38dcfe09c27b732bbf290a037c *tmp/k_base01_full/baseline_submission.csv
+af9aec508539438eabd1922e05290a670e7dfa38dcfe09c27b732bbf290a037c *tmp/k_db31fa/baseline_submission.csv
+af9aec508539438eabd1922e05290a670e7dfa38dcfe09c27b732bbf290a037c *tmp/k_e1/baseline_submission.csv
+
+# archived copy inside repo:
+af9aec508539438eabd1922e05290a670e7dfa38dcfe09c27b732bbf290a037c *repo/work/step3/experiments/BASE01/baseline_submission.csv
+
+401 r1out_b/baseline_submission.csv

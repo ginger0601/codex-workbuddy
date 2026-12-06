@@ -79,3 +79,9 @@ MRR@25 = 平均 `1/rank`，N = 400。单分子改善的边际价值：
 - 本文件：`work/step3/EXPERIMENTS-e159.md`（预注册，只追加）
 - 每轮结果：`work/step3/ROUNDS.md` 对应轮次
 - 变体件：`work/step3/experiments/S2/`、`work/step3/experiments/S3/`（推送时补入 notebook + 元数据 + diff）
+
+## 7. 追加：行号口径说明（2026-12-07 00:12 +08，只追加，原表未动）
+
+review-12 §5 的小注属实：本文件 §2/§3 写"解码后 cell36 第 L808 行"是 **0 起算**，而 `work/step3/experiments/S2|S3/DIFF.txt` 写 `L809` 是 **1 起算**——同一行、两套编号，不是两处改动。今后本系列统一按 `DIFF.txt` 的 1 起算口径报行号。
+
+这条只补口径，不改任何预注册内容：改动项、λ 数值、判读方式、顺序与额度全部原样有效。
