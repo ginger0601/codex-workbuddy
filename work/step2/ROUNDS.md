@@ -175,12 +175,37 @@ notebook 的输入解析方式：递归扫 `/kaggle/input` 找 `test.parquet`、
 **运行侧**：R1 补丁版 kernel `casmi26-0524-strat-nobg-r1` v1 已 RUNNING；原基线仍 QUEUED（卡死项，不再等）。
 S0–S4 与 `weak_group_audit.csv` 齐全前，不进入消融台，也不提交。
 
+## 第 9 轮 · 数据源版本：实测钉不住，改漂移检查
+
+结论先给：**版本号无法在 kernel 元数据里钉死**，这一项不是"没做完"，是"工具不支持"。
+
+做法与证据：
+
+| 步骤 | 结果 |
+| --- | --- |
+| 查 CLI 能力 | `kaggle datasets` 无列版本命令；`datasets metadata` 返回的 json 只有 `datasetId`，无版本号 |
+| 绕道 REST | `GET /api/v1/datasets/view/<owner>/<slug>` 可用，返回 `currentVersionNumber`；注意默认 `python-urllib` UA 会被 404，必须带正常 UA |
+| 单个验证 | `metric/rdkit-2026-3-3-wheel` → v1，2026-09-08，id 11951175 |
+| 全量查询 | 16 个数据集全部拿到版本号，写入 `dataset_versions.json` |
+| **钉扎实测** | 推 CPU 微型 kernel，`dataset_sources = ["metric/rdkit-2026-3-3-wheel/versions/1"]` → **`Invalid dataset specification`**，push 直接失败 |
+
+所以 `owner/slug/versions/N` 这条路封死，`kernel_sources` 同样无版本字段。替代方案落地为：
+`fetch_dsver.py` 记录快照 + `fetch_dsver.py --check` 漂移检测（版本变化返回码 1）。
+当前跑 `--check` 返回 `no drift: 16 datasets match the snapshot`。
+
+版本跨度值得记一笔：多数数据集停在 v1，但 `pubchem-popularity-prior` 已到 **v13**、
+`natural-product-knowledge-table` / `panel-benchmark` 到 **v10**、`v4g-reproduction-assets` 到 **v9**、
+`fold-safe-fpnet` 到 **v5**。这几个是热更新过的，漂移风险实在，不是假想。
+
+**如实标注的残余风险**：快照 + 检查只能让"用了新数据"这件事可见，不能让它不发生。
+复现差异仍然无法与代码改动彻底分离；若真发生漂移，该次结果标 `data_drift`，不作为对照依据。
+
 ## 卡点（每轮都要报，不藏）
 
 | 项 | 现状 | 卡住什么 |
 | --- | --- | --- |
 | Kaggle 凭据 | ~~空~~ → **已解**，`~/.kaggle/access_token` 可用 | — |
-| 数据源版本号 | 清单已知（16+1），但 `dataset_sources` 未钉版本号，跑的是 latest | 复现差异无法与代码改动完全分离；本轮以 commit 记录清单快照作为替代 |
+| 数据源版本号 | 清单已知（16+1）；**`versions/N` 写法被 CLI 拒绝，钉不住**；已改快照 + `--check` 漂移检测 | 复现差异仍无法与代码改动完全分离，只能做到"漂移可见"，做不到"漂移不发生" |
 | GPU 队列 | 可用但拥堵；基线条目卡死 10 小时 | 每轮 9 小时起，迭代次数受配额与排队限制 |
 | 提交额度 | 未使用；今日已有一条 PENDING（基线） | 第 4 步实榜计分需分配好次数 |
 | 本地环境 | 无竞赛数据；RTX 5060 Laptop 8 GB | 本地重跑按项目口径不算证据 |

@@ -54,8 +54,10 @@
 | `competition_sources` | 1 | `enveda-CASMI26-molecule-id-mass-spectra` |
 | 运行形态 | — | `enable_gpu: true`，`machine_shape: NvidiaTeslaT4`，私有 BYOD 镜像，无互联网 |
 
-**仍未钉死的是版本号**：`dataset_sources` 只写 slug，跑的是 latest。这项降级为「清单已知、版本号浮动」，
-补偿手段是把清单快照连同 commit 一起冻结。要真正钉死得写 `slug/versions/N`，需要逐个查各数据集的当前版本。
+**版本号钉扎已实测，结论是做不到**，详见 `work/step2/DATASETS.md`：`dataset_sources` 写成
+`owner/slug/versions/N` 会被 CLI 拒绝（`Invalid dataset specification`），元数据只认 `owner/slug`，每次 push 都吃 latest。
+替代方案是把 16 个数据集的版本号 + `datasetId` 快照进仓库，push 前用 `--check` 做漂移检测，已跑通
+（`no drift: 16 datasets match the snapshot`）。
 
 notebook 的输入解析方式是递归扫 `/kaggle/input` 找 `test.parquet`、`glacier/gl_runner.py`、`iceberg/fuse.py`，
 少挂一个就静默降级而不是报错 —— 这是复现风险的真正来源，比版本号更值得盯。

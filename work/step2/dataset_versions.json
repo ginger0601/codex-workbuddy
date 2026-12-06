@@ -1,0 +1,98 @@
+[
+  {
+    "ref": "samartalwar/casmi-2026-spectral-library-massbankharmonized",
+    "version": 1,
+    "updated": "2026-09-17T21:16:16",
+    "dataset_id": 12067949
+  },
+  {
+    "ref": "sanpier/casmi-spectrum-model-v1",
+    "version": 1,
+    "updated": "2026-10-23T17:40:23",
+    "dataset_id": 12807110
+  },
+  {
+    "ref": "taeyangg4/casmi26-extlib-gnps-full",
+    "version": 1,
+    "updated": "2026-11-09T16:46:26",
+    "dataset_id": 13212649
+  },
+  {
+    "ref": "dmitriigluzdov/casmi26-fold-safe-fpnet",
+    "version": 5,
+    "updated": "2026-10-21T14:41:29",
+    "dataset_id": 12294307
+  },
+  {
+    "ref": "taeyangg4/casmi26-fr3to25-clean",
+    "version": 1,
+    "updated": "2026-11-14T13:12:14",
+    "dataset_id": 13341221
+  },
+  {
+    "ref": "dmitriigluzdov/casmi26-natural-product-knowledge-table",
+    "version": 10,
+    "updated": "2026-10-23T18:06:50",
+    "dataset_id": 12286675
+  },
+  {
+    "ref": "dmitriigluzdov/casmi26-natural-product-panel-benchmark",
+    "version": 10,
+    "updated": "2026-10-20T18:45:09",
+    "dataset_id": 12288074
+  },
+  {
+    "ref": "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+    "version": 13,
+    "updated": "2026-10-27T17:07:06",
+    "dataset_id": 12284543
+  },
+  {
+    "ref": "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets",
+    "version": 9,
+    "updated": "2026-10-28T06:09:19",
+    "dataset_id": 12249083
+  },
+  {
+    "ref": "ishankarnick/casmi-scorer-x1full",
+    "version": 1,
+    "updated": "2026-11-08T11:53:10",
+    "dataset_id": 13181051
+  },
+  {
+    "ref": "ishankarnick/casmi26-vt0",
+    "version": 1,
+    "updated": "2026-11-10T05:42:30",
+    "dataset_id": 13224901
+  },
+  {
+    "ref": "ishankarnick/casmi26-vtlp",
+    "version": 2,
+    "updated": "2026-11-10T11:35:20",
+    "dataset_id": 13229779
+  },
+  {
+    "ref": "ishankarnick/casmi26-vtpid",
+    "version": 1,
+    "updated": "2026-11-27T07:11:33",
+    "dataset_id": 13729463
+  },
+  {
+    "ref": "ahmedberatozer/casmi26-glacier",
+    "version": 1,
+    "updated": "2026-09-28T09:32:41",
+    "dataset_id": 12248560
+  },
+  {
+    "ref": "ahmedberatozer/casmi26-iceberg",
+    "version": 1,
+    "updated": "2026-09-26T09:48:06",
+    "dataset_id": 12205763
+  },
+  {
+    "ref": "metric/rdkit-2026-3-3-wheel",
+    "version": 1,
+    "updated": "2026-09-08T22:23:23",
+    "dataset_id": 11951175
+  }
+]
