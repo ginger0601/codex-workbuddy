@@ -1,6 +1,8 @@
 ref,fileName,date,description,status,publicScore,privateScore
+59443475,submission.csv,2026-12-06 13:33:31.913000,Notebook CASMI e159 0524 STRAT KEEP1 6P AS355 | Version 1,SubmissionStatus.PENDING,,
+59441886,submission.csv,2026-12-06 12:53:30.503000,E1 FR325_W 3.0->2.5 | base fuse75 0.523 | single knob,SubmissionStatus.PENDING,,
 59435173,submission.csv,2026-12-06 09:58:01.667000,"r1 strict weak-group fix: version-adaptive snapshots, weak 270/400",SubmissionStatus.PENDING,,
-59421321,submission.csv,2026-12-06 03:56:20.933000,Notebook casmi26 0524 strat nobg | Version 1,SubmissionStatus.PENDING,,
+59421321,submission.csv,2026-12-06 03:56:20.933000,Notebook casmi26 0524 strat nobg | Version 1,SubmissionStatus.COMPLETE,0.524,
 59396904,submission.csv,2026-12-05 15:15:53.557000,Notebook CASMI26 0.521 fuse75 as355 db31fa | Version 1,SubmissionStatus.COMPLETE,0.523,
 59396869,submission.csv,2026-12-05 15:15:04.597000,Notebook notebookd29f2c54af | Version 2,SubmissionStatus.COMPLETE,0.521,
 59349364,submission.csv,2026-12-04 13:11:16.803000,Notebook casmi26-v215 | Version 1,SubmissionStatus.COMPLETE,0.522,
