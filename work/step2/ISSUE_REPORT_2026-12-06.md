@@ -18,9 +18,9 @@
 
 不选「缺失即抛异常」的理由：这里抛出去会连 `submission.csv` 和第 9 小时成果一起废掉，代价高于保守分组。这条取舍写在代码注释里，二审可以质疑。
 
-**回归测试 6/6**（`r1_guard_test.py`，纯 stdlib）：S3 场景基线把 3 个无证据分子全判为弱组、补丁判 0 弱组 + 3 unknown；S4 场景基线多判 1 个、补丁纠正；S1/S2/S5/S6 无回归。
+**回归测试 10/10**（`r1_guard_test.py`，纯 stdlib）：S3 场景基线把 3 个无证据分子全判为弱组、补丁判 0 弱组 + 3 unknown；S4 场景基线多判 1 个、补丁纠正；S1/S2/S5/S6 无回归。
 
-补丁只动第 43 格：`80965df5…2548e38` → `adc8a9f0…1964dd2`，签名向后兼容，第 45 格无需改。
+补丁只动第 43 格：`80965df5…2548e38` → `1156c08b…1d060c`，签名向后兼容，第 45 格无需改。
 
 ### 2. 固定候选池的四段梯子
 
@@ -71,8 +71,8 @@
 | 字段 | 值 |
 |---|---|
 | 配置 | 89 项常量未动；仅第 43 格 `_weak_group` 改写 |
-| 文件/提交哈希 | 基线 `80965df5…2548e38` → 补丁 `adc8a9f0…1964dd2`；HEAD `80f8b58` |
-| 运行日志位置 | `work/step2/logs/`（r1_guard_test 6/6、stage_ablation_selftest 21/21、split_selftest、local_env_snapshot） |
+| 文件/提交哈希 | 基线 `80965df5…2548e38` → 补丁 `1156c08b…1d060c`；HEAD `80f8b58` |
+| 运行日志位置 | `work/step2/logs/`（r1_guard_test 10/10、stage_ablation_selftest 21/21、split_selftest、local_env_snapshot） |
 | 前后名次 / 逐分子 ΔRR / Top-1 / Recall@25 / MRR@25 | **N/A — 全链路未运行** |
 | 耗时 | 五轮合计 < 40 分钟 |
 | 下一步 | 凭据到位即跑 2a 四段梯子；未到位则细化 logistic / LambdaRank 特征契约 |

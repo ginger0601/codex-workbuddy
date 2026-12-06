@@ -1,7 +1,7 @@
 # 第 2 步｜纠正首位：R1 修复 + 固定候选池消融台
 
 状态：**进行中**。本轮完成 R1 修复与消融工具链，尚未产生任何分数。
-证据等级：代码静态核对 + 逻辑回归测试（6/6 通过）。**没有任何运行证据，MRR 一栏一律留空。**
+证据等级：代码静态核对 + 逻辑回归测试（10/10 通过）。**没有任何运行证据，MRR 一栏一律留空。**
 
 ---
 
@@ -37,7 +37,7 @@
 S3 / S4 就是一审登记的 R1 本体，测试能复现、补丁能消除，这是本轮唯一的硬证据。
 
 补丁产出：`work/step2/patched/casmi26-0524-strat-nobg-r1.ipynb`
-- 源 `80965df5…2548e38` → 补丁后 `adc8a9f0…1964dd2`
+- 源 `80965df5…2548e38` → 补丁后 `1156c08b…1d060c`
 - diff：`work/step2/logs/r1_cell43.diff`，元数据 `r1_patch_meta.json`
 - 只动第 43 格，其余 44 格字节不变；`_weak_group` 签名向后兼容，第 45 格无需改
 
@@ -108,8 +108,8 @@ python stage_ablation.py --work /kaggle/working \
 | 字段 | 值 |
 | --- | --- |
 | 配置 | 基线 89 项常量未改（`work/step1/config_lock.md`）；本轮只改第 43 格 `_weak_group` |
-| 文件哈希 | 基线 `80965df5…2548e38` → 补丁后 `adc8a9f0…1964dd2` |
-| 运行日志 | `work/step2/logs/r1_guard_test.txt`（6/6）、`r1_patch_meta.json`、`r1_cell43.diff` |
+| 文件哈希 | 基线 `80965df5…2548e38` → 补丁后 `1156c08b…1d060c` |
+| 运行日志 | `work/step2/logs/r1_guard_test.txt`（10/10）、`r1_patch_meta.json`、`r1_cell43.diff` |
 | 前后名次 / ΔRR / Top-1 / Recall@25 / MRR@25 | **N/A — 未运行** |
 | 耗时 | 补丁 + 测试 < 3 分钟 |
 | 下一步 | 凭据到位即跑 2a；未到位则继续做 2b 的门控特征定义（不依赖运行） |

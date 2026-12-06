@@ -23,11 +23,12 @@ NEW_CELL = '''# ===== Ours: the weak group (helper) =====
 # left rank 1 alone, positive spectra only. ishankarnick's board probes: in these lists the answer is at rank 1 or
 # missing (ranks 2-25 hold about 0.001), while everywhere else rank 2 holds about a tenth of the score.
 # {mark}
-# R1 repair: a snapshot file that is absent used to read as "rank 1 unchanged" ({} fallback made both sides equal to
-# x0), which silently enlarged the weak group and pulled a whole cohort back to an old list. Missing evidence is now
-# UNKNOWN, and unknown never counts as weak. We do not raise at runtime: a hard failure here throws away a 9 h run,
-# which costs more than a conservative grouping. Everything is counted and dumped instead.
+# R1 repair, two levels (一审要求"存在性断言"，同时不能把 9 h 运行白扔)：
+#   STRICT_WEAK=True 且非 rerun  -> 任一快照缺失直接抛错，不让本轮带着错分组出 submission。这是提交运行的语义。
+#   rerun（IS_RERUN 为真）或 STRICT_WEAK=False -> 降级：缺证据记 unknown，unknown 不计入弱组，全部落审计表。
+# 原始缺陷：rd() 缺文件返回 {}，pr.get(m,x0) 与 cur.get(m,x0) 同时回落到 x0，判等恒真 -> 弱组膨胀。
 WEAK_SNAPSHOTS = ('submission_pre_apex_extlib.csv', 'submission_pre_uniq.csv', 'submission_before_vt.csv')
+STRICT_WEAK = True
 
 
 def _weak_group(work='/kaggle/working', lib_tau=0.825, dump=True):
@@ -39,6 +40,12 @@ def _weak_group(work='/kaggle/working', lib_tau=0.825, dump=True):
     test = pd.read_parquet(os.path.join(str(COMP), 'test.parquet'), columns=['molecule_id', 'ionization_mode'])
     lm = pd.read_parquet(ev, columns=['molecule_id', 'library_max']).groupby('molecule_id').library_max.max().to_dict()
     absent = [n for n in WEAK_SNAPSHOTS if not os.path.exists(os.path.join(work, n))]
+    rerun = bool(globals().get('IS_RERUN'))
+    if absent and STRICT_WEAK and not rerun:
+        raise RuntimeError('[weak] snapshot(s) missing: %s -- refusing to group in the commit run; '
+                           'rerun may degrade, the commit run may not' % absent)
+    if absent:
+        print('[weak] DEGRADED, missing=%s rerun=%s unknown counts as not-weak' % (absent, rerun), flush=True)
     rd = lambda p: (dict(pd.read_csv(p, dtype=str, keep_default_na=False).iloc[:, :2].values)
                     if os.path.exists(p) else {})
     pr, cur, ref = (rd(os.path.join(work, n)) for n in

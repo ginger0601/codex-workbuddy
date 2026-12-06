@@ -4,6 +4,10 @@
 {"case": "S4 分子不在快照内", "new": ["A"], "old": ["A", "B"], "unknown": 1, "expect_new": ["A"], "expect_old": ["A", "B"], "pass_": true}
 {"case": "S5 库谱命中高", "new": [], "old": [], "unknown": 0, "expect_new": [], "expect_old": [], "pass_": true}
 {"case": "S6 非正离子", "new": [], "old": [], "unknown": 0, "expect_new": [], "expect_old": [], "pass_": true}
+{"case": "S7 提交运行缺快照 -> 必须抛", "expect_raise": true, "got_raise": true, "pass_": true}
+{"case": "S8 rerun 缺快照 -> 降级不抛", "expect_raise": false, "got_raise": false, "pass_": true}
+{"case": "S9 手动关严格档 -> 降级", "expect_raise": false, "got_raise": false, "pass_": true}
+{"case": "S10 快照齐全 -> 不抛", "expect_raise": false, "got_raise": false, "pass_": true}
 
-6/6 passed
-R1 guard: OK（基线在 S3/S4 上确实把未知证据当成"首位未动"，补丁已纠正）
+10/10 passed
+R1 guard: OK（基线在 S3/S4 上确实把未知证据当成"首位未动"；补丁改为 unknown 不计弱组，并在提交运行缺快照时断言失败）

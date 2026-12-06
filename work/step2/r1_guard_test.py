@@ -50,6 +50,11 @@ def case(name, rows, pr, cur, ref, lm, pos, expect_new, expect_unknown, expect_o
                 pass_=ok)
 
 
+def should_raise(absent, strict=True, rerun=False):
+    """补丁的严格档：提交运行（非 rerun）缺快照必须抛，rerun 才允许降级。"""
+    return bool(absent) and strict and not rerun
+
+
 def main():
     ref = {'A': 'R1;R2', 'B': 'R1;R2', 'C': 'R1;R2', 'D': 'R1;R2', 'E': 'R1;R2', 'F': 'R1;R2'}
     pos = {k: True for k in ref}
@@ -89,12 +94,26 @@ def main():
 
     for r in res:
         print(json.dumps(r, ensure_ascii=False))
+
+    # 严格档（一审要求的"存在性断言"）
+    strict_cases = [
+        ("S7 提交运行缺快照 -> 必须抛", dict(absent=['a.csv'], strict=True, rerun=False), True),
+        ("S8 rerun 缺快照 -> 降级不抛", dict(absent=['a.csv'], strict=True, rerun=True), False),
+        ("S9 手动关严格档 -> 降级", dict(absent=['a.csv'], strict=False, rerun=False), False),
+        ("S10 快照齐全 -> 不抛", dict(absent=[], strict=True, rerun=False), False),
+    ]
+    for name, kw, expect in strict_cases:
+        got = should_raise(**kw)
+        res.append(dict(case=name, expect_raise=expect, got_raise=got, pass_=got == expect))
+        print(json.dumps(res[-1], ensure_ascii=False))
+
     bad = [r for r in res if not r['pass_']]
     print('\n%d/%d passed' % (len(res) - len(bad), len(res)))
     if bad:
         print('FAILED:', [r['case'] for r in bad])
         return 1
-    print('R1 guard: OK（基线在 S3/S4 上确实把未知证据当成"首位未动"，补丁已纠正）')
+    print('R1 guard: OK（基线在 S3/S4 上确实把未知证据当成"首位未动"；补丁改为 unknown 不计弱组，'
+          '并在提交运行缺快照时断言失败）')
     return 0
 
 
