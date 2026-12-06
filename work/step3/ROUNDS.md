@@ -137,9 +137,28 @@ Notebook casmi26 0524 strat nobg | Version 1, SubmissionStatus.COMPLETE, 0.524,
 - 本地新增：`kernels/fuse75-e1/`（notebook + 元数据）、`meta_0523/`（源 notebook + 元数据）、`tmp/k_db31fa{,_v1}/`（产物，未入库，34 MB）。
 - 提交额度消耗 **0**；新增 kernel 运行 1。
 
-### 6. 下一步
+### 6. 运行约束与工具（本轮补的两条硬约束 + 两个工具）
 
-1. 盯 E1（~12:47Z）→ 按第 4 节预注册处置。
+**约束 1：GPU 并发上限 2，E4 被挡在门外。**
+E1 在跑时推 E4，报 `Kernel push error: Maximum batch GPU session count of 2 reached`，重试一次同样。
+当时逐个查过：`r1` / `deps-probe` / `queue-probe` / `db31fa` / `exp356` / `notebookd29f2c54af` 全是 `COMPLETE`，可见**列表里只有 E1 一个 RUNNING**，说明第 2 个名额被一个**不可见的 session** 占着（最可能是 v2 的 hidden-test 评分重跑）。
+处置：E4 排队等 E1 结束再推，不硬挤。这也顺带说明——**"看不到的 session"是真存在的**，与第 3 节的评分重跑机制互相印证。
+
+**约束 2：扩张候选池不会触发时间守卫，E4 可行。**
+`score_outside_candidates()` 只在 `elapsed_h >= TIME_GUARD_HOURS(7.5)` 时整段跳过，而整轮实测 44.4 分钟，`OUTSIDERS_PER_MOLECULE` 只影响 `outsiders.py` 收集的候选数。按 20→30 估，增量在分钟级，不碰 7.5 小时守卫。相关预算常量：`FR325_BUDGET_S=2400`、`P5_TAIL_BUDGET_S=5400`、`APRIOR_BUDGET_S=1500`、`UNIQ_BUDGET_S=1800`、`N1C_DL1_BUDGET_S=1800`。
+
+**工具 1：`work/step2/verify_run.py` 加 `--profile fuse75`。**
+18 级链写进 `LADDER_FUSE75`（顺序取 notebook 的写盘调用顺序，属代码事实）；`REQUIRED_FUSE75 = {F07 pre_fr325, F17 final}`——E1 判读就靠这两个。
+同时修掉一处隐 bug：`check()` 里把 `"S4"` 写死了，换支直接 `KeyError`；改为 `LADDER[-1][0]`。
+另加 `--discover`：按产物算每个快照与 final 的首位/整行差异，**用收敛性反推真实执行顺序**，不信文件名（`pre_` 在两支语义相反）。
+回归：自测 4/4、`run02`（strat）8/8 不变。
+
+**工具 2：`work/step3/tools/cmp_snapshots.py`。**
+判读"这个常量到底动没动提交"：`list_changed` / `top1_changed` / 新首位的来源档位。自测 4/4；真数据试跑 `run02` 的 `pre_strat → submission` = 0 差异，与 review-07 记的"STRAT 空转"一致。
+
+### 7. 下一步
+
+1. 盯 E1（~12:47Z）→ 拉产物 → `verify_run.py --profile fuse75 --discover` → `cmp_snapshots.py` 判读 → 按第 4 节预注册处置。
 2. 盯 v2，出分即对号入座 + 核对第 3 节的预测。
 3. E1 之后再定 E4（`OUTSIDERS_PER_MOLECULE 20 → 30`，冲 Recall@25），仍是一次一个变量。
 
