@@ -1,2 +1,9 @@
 __pycache__/
 *.pyc
+
+# Kaggle credentials -- never commit (repo is pushed to a remote)
+kaggle.json
+.kaggle/
+access_token
+access_token_cache.json
+KAGGLE_API_TOKEN
