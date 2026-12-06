@@ -1,0 +1,6 @@
+==========================================================================
+PASS clean dir passes                   []
+PASS missing S1 snapshot caught         ["missing: ['submission_pre_an2.csv']"]
+PASS audit/diag mismatch caught         ['diag={"molecules": 7, "weak": 2, "unknown_evidence": 0, "low_library": 0, "snapshots_missing": []} rows=6 weak=2']
+==========================================================================
+3/3 selftest cases passed
